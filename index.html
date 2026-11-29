@@ -1803,6 +1803,6 @@ $('#prev').addEventListener('click',()=>go(cur-1));
 $('#clr').addEventListener('click',()=>{q.value='';try{localStorage.removeItem('entq')}catch(e){}run();q.focus()});
 }
 </script>
-<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script>
 </body>
 </html>
