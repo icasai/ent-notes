@@ -1781,25 +1781,26 @@ function go(k){
   cur=(k+marks.length)%marks.length;
   const m=marks[cur];m.classList.add('cur');
   m.scrollIntoView({block:'center'});
-  cnt.textContent=(cur+1)+' of '+marks.length+' matches';
+  cnt.textContent=(cur+1)+' of '+marks.length+' · page '+(pages.indexOf(m.closest('.pg'))+1);
 }
+let last='';
 function run(){
-  const term=q.value.trim();marks=[];cur=-1;let pc=0;
+  const term=q.value.trim();marks=[];cur=-1;let pc=0;last=term;
   pages.forEach(p=>{
+    p.classList.remove('hide');
     const n=p.querySelector('.n');n.innerHTML=p._orig;
-    if(!term){p.classList.remove('hide');return}
-    const c=hl(n,term);p.classList.toggle('hide',!c);if(c)pc++;
+    if(term&&hl(n,term))pc++;
   });
-  $('#tocw').classList.toggle('hide',!!term);
-  if(!term){cnt.textContent=pages.length+' pages';empty.style.display='none';return}
+  empty.style.display='none';
+  if(!term){cnt.textContent=pages.length+' pages';return}
   marks=[...document.querySelectorAll('.n mark')];
-  empty.style.display=marks.length?'none':'block';
   cnt.textContent=marks.length?marks.length+' matches on '+pc+' page'+(pc>1?'s':''):'No matches';
+  if(marks.length)go(0);
   try{localStorage.setItem('entq',term)}catch(e){}
 }
 let tm;
-q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(run,180)});
-$('#sf').addEventListener('submit',e=>{e.preventDefault();run();go(cur+1)});
+q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(run,500)});
+$('#sf').addEventListener('submit',e=>{e.preventDefault();clearTimeout(tm);if(q.value.trim()!==last||!marks.length)run();else go(cur+1);q.blur()});
 $('#next').addEventListener('click',()=>go(cur+1));
 $('#prev').addEventListener('click',()=>go(cur-1));
 $('#clr').addEventListener('click',()=>{q.value='';try{localStorage.removeItem('entq')}catch(e){}run();q.focus()});
