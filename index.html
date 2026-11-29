@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ENT Notes">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>ENT Emergency Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, quiet, the user's own notebook kept exactly as written
+   IDEA: a spiral-bound A5 ruled notebook you can search
+   PICTURE: each note rendered on its own ruled page, ink as written, with the original photo one tap away
+   COLOUR and TYPE: paper white and pen black, with the notebook's own red and blue biro; navy cover for the search bar; Kalam for headings, Atkinson Hyperlegible for the notes
+   LAYOUT: sticky search cover on top, contents strip, then pages stacked like a flip-through */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9e6df,#141518);--paper:light-dark(#fffefa,#1d1f23);--rule:light-dark(#dfe6ee,#2a2e35);
+--ink:light-dark(#16171a,#e8e6e1);--soft:light-dark(#5d6066,#9a9ca2);--cover:light-dark(#1f3a5f,#0f1d30);
+--red:light-dark(#c2262e,#ff7a7f);--blue:light-dark(#1f45b5,#86a6ff);--mark:light-dark(#ffe36b,#7a6410);--cur:light-dark(#ff9f2e,#c26a00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:128px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;background:var(--cover);color:#fff;padding:10px max(4vw,12px) 10px;box-shadow:0 2px 10px #0004}
+.top{display:flex;align-items:center;gap:10px;max-width:760px;margin:auto}
+h1{font:700 20px/1.1 Kalam,cursive;margin:0;flex:none}
+.sbox{flex:1;display:flex;align-items:center;background:#fff;border-radius:10px;padding:0 6px 0 12px}
+.sbox input{flex:1;border:0;outline:0;font:16px "Atkinson Hyperlegible",sans-serif;padding:11px 4px;background:transparent;color:#16171a}
+.sbox button,.nav button{border:0;background:transparent;font:600 15px sans-serif;min-width:40px;min-height:40px;border-radius:8px;cursor:pointer;color:#1f3a5f}
+.nav{display:flex;align-items:center;gap:6px;max-width:760px;margin:8px auto 0;font-size:14px;min-height:24px}
+.nav button{color:#fff;background:#ffffff22;min-height:36px}
+.nav .cnt{flex:1;opacity:.9}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--cur);outline-offset:2px}
+.toc{max-width:760px;margin:16px auto 0;padding:0 max(4vw,12px)}
+.toc .pg{padding-top:14px}.toc.hide{display:none}
+.toc h2{font:700 26px/1.4 Kalam,cursive;text-align:center;margin:0 0 6px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li a{display:flex;align-items:baseline;gap:6px;color:var(--ink);text-decoration:none;padding:7px 0;min-height:36px;border-bottom:1px solid var(--rule)}
+.toc li a span:first-child{flex:0 1 auto}
+.toc li a::after{content:"";order:2;flex:1;border-bottom:1.5px dotted var(--soft);transform:translateY(-4px)}
+.toc li a b{order:3;font-weight:400;color:var(--soft);min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
+.toc .tip{font-size:13px;color:var(--soft);text-align:center;margin:0 0 8px}
+.top-btn{position:fixed;right:14px;bottom:18px;z-index:6;border:0;border-radius:22px;min-height:44px;padding:0 16px;background:var(--cover);color:#fff;font:600 14px sans-serif;box-shadow:0 2px 10px #0004;cursor:pointer}
+main{max-width:760px;margin:auto;padding:16px max(4vw,12px) 80px}
+.pg{position:relative;background:var(--paper);border-radius:4px 12px 12px 4px;margin:0 0 22px;padding:18px 18px 22px 40px;
+ background-image:repeating-linear-gradient(transparent 0 calc(1.6em - 1px),var(--rule) calc(1.6em - 1px) 1.6em);background-position:0 54px;
+ box-shadow:0 1px 2px #0002,0 6px 18px #0000000f}
+.pg::before{content:"";position:absolute;left:12px;top:14px;bottom:14px;width:10px;
+ background:radial-gradient(circle at 5px 8px,var(--bg) 4px,transparent 5px) 0 0/10px 22px repeat-y}
+.pg.hide{display:none}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;color:var(--soft)}
+.ph button{font:600 13px sans-serif;color:var(--blue);background:transparent;border:1px solid var(--rule);border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer}
+.photo{display:none;margin:6px 0 12px}.photo.on{display:block}.photo img{width:100%;border-radius:8px;display:block}
+.n p{margin:0;min-height:1.6em}
+.n h2{font:700 22px/1.6 Kalam,cursive;text-align:center;margin:0 0 .4em}
+.n h3{font:700 18px/1.6 Kalam,cursive;margin:.5em 0 0}
+.i1{padding-left:1.3em}.i2{padding-left:2.6em}.i3{padding-left:3.9em}.i4{padding-left:5.2em}
+.ctr{text-align:center}.rt{text-align:right}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1em}
+.up{font-size:.72em;display:inline-block;max-width:100%;line-height:1.25;vertical-align:.55em;margin:0 .15em}
+.mr{float:right;max-width:58%;font-size:.86em;line-height:1.35;margin:0 0 8px 10px;padding:4px 0}
+.brk{display:grid;grid-template-columns:auto minmax(6em,auto);align-items:center;column-gap:.4em}
+.brk .b{border:1.5px solid var(--ink);border-left:0;align-self:stretch;width:.5em;margin:.25em 0}
+.brk .bt{display:flex;align-items:center;gap:.4em}
+.box{display:inline-block;border:1.5px solid var(--ink);border-radius:2px;padding:0 .5em;margin:2px 2px 2px 0}
+.boxes{margin:.2em 0 .5em}
+.r{color:var(--red)}.bl{color:var(--blue)}
+s{text-decoration-thickness:2px}
+.x{letter-spacing:-.1em;opacity:.65}
+.q{text-decoration:underline dotted var(--soft) 2px;text-underline-offset:3px}
+mark{background:var(--mark);color:inherit;border-radius:2px}
+mark.cur{background:var(--cur)}
+.fc{display:flex;flex-direction:column;align-items:center;text-align:center}.fc p{min-height:0}.fc .bx{border:1.5px solid var(--ink);padding:2px 10px;margin:2px 0}.fc .ar{color:var(--soft)}.br2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8em;width:100%;margin:4px 0}
+.empty{display:none;text-align:center;color:var(--soft);padding:30px}
+.foot{font-size:13px;color:var(--soft);text-align:center}
+@media(max-width:600px){.pg{padding:14px 12px 18px 30px}.pg::before{left:7px}h1{font-size:17px}.n{font-size:15px}.row{column-gap:.6em}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <h1>ENT Notes</h1>
+  <form class="sbox" id="sf" role="search"><input id="q" type="search" placeholder="Search notes…" autocomplete="off" aria-label="Search notes"><button type="button" id="clr" aria-label="Clear search">✕</button></form>
+ </div>
+ <div class="nav"><span class="cnt" id="cnt">89 pages</span><button type="button" id="prev" aria-label="Previous match">↑</button><button type="button" id="next" aria-label="Next match">↓</button></div>
+</header>
+
+<nav class="toc" id="tocw" aria-label="Contents"><div class="pg"><h2><u>Contents</u></h2><p class="tip">Tap a heading to jump to it. Use the search bar at the top to find any word.</p><ol id="toc"></ol></div></nav>
+<button type="button" class="top-btn" id="tocbtn">Contents</button>
+
+<main id="pages">
+
+<article class="pg" data-t="Emergency airway Management"><div class="n">
+<h2>Emergency airway Management</h2>
+<p>Concerning signs :</p>
+<p class="i2">- Stridor</p>
+<p class="i4">- Inspiratory = supraglottic / glottic obstruction</p>
+<p class="i4">- Expiratory +/-(wheeze) = trachea / bronchi</p>
+<p class="i4">- Biphasic = <u>fixed</u> glottic / subglottic obstruction</p>
+<p class="i2">- Hot potato voice - mouth / supraglottic swelling</p>
+<p class="i2">- dysphonia - usually laryngeal / VC swelling / paralysis.</p>
+<p class="i2">- (Drooling (pooled secretions) - supraglottic / oropharynx</p>
+<p class="i3">problem</p>
+<div class="brk i2"><div><p>- Inability to speak in full sentences</p><p>- Increased WOB</p></div><div class="bt"><span class="b"></span><span>poor localising signs.</span></div></div>
+<p>&nbsp;</p>
+<h3 class="ctr"><u>Management</u></h3>
+<p class="i1">- adrenaline nebs 1ml 1:1000 in 4ml NaCl 0.9%.</p>
+<p class="i1">- Dex 6.6mg I.V.</p>
+<p class="i1">- 15L O₂ non-rebreathe</p>
+<p class="i1 row"><span>- Sit up</span><span>- FNE with anaesthetics</span></p>
+<p class="i1">- Calm atmosphere.</p>
+<p>&nbsp;</p>
+<p>Deteriorate → ?RSI or Cricothyroidotomy</p>
+</div></article>
+
+<article class="pg" data-t="Deep neck space infection"><div class="n">
+<h2>Deep neck space infection</h2>
+<p>Ddx: Parapharyngeal abscess, retropharyngeal abscess, haematoma, malignancy (necrotic lymph node</p>
+<p>&nbsp;</p>
+<p>Key concerns: ① airway, ② septic, ③ intrathoracic spread.</p>
+<p>&nbsp;</p>
+<p>Emergency assessment: ① ensure patient in place of safety +/- airway ward, ② anaesthetics, ③ SHO bring scope, depressor, headlight ④ heads up consultant</p>
+<p>&nbsp;</p>
+<p>Initial management:</p>
+<p class="i2">Ⓐ initial emergency airway management</p>
+<p class="i2"><s class="x">Ⓑ</s> - Hot potato voice, trismus, full sentences, +/- pooling, torticolis</p>
+<p class="i3">- Oropharynx = asymmetric, posterior/lateral bulge.</p>
+<p class="i3">- FNE = lateral/posterior pharynx bulge, supraglottic oedema, pooling in piriform.</p>
+<p class="i1">Ⓑ Standard + ?mediastinitis (dyspnoea, tachypnoea, effusion on auscultation</p>
+<p class="i1">Ⓒ Standard + Bloods (EBV), sep6,</p>
+<p>Ⓓ+Ⓔ Standard + subcutaneous emphysema, neck swelling, dentition, floor of mouth,</p>
+</div></article>
+
+<article class="pg" data-t="Deep neck space infection (cont.) — History"><div class="n">
+<h3><u>History</u></h3>
+<p class="i1">- dysphonia/phagia/pnoea, swelling, fever, trismus, torticollis, odynophagia.</p>
+<p class="i1">- ?Cause :</p>
+<p class="i2 row"><span>- Dental &nbsp; - trauma</span><span>- EBV contact</span></p>
+<p class="i2 row"><span>- tonsilitis/quinsy</span><span>- chemo / rad recently.</span></p>
+<p>&nbsp;</p>
+<p class="i1">- Red flags - unilateral otalgia, skin ?Ca, B symptoms, laryngeal Ca symptoms.</p>
+<p class="i1">- ETOH, smoking, immunosuppression</p>
+<p class="i1">- Ample.</p>
+<p>&nbsp;</p>
+<p>Imaging: OPG ?dental, CT neck +/- chest with contrast</p>
+<p>Bloods: standard</p>
+<p>&nbsp;</p>
+<p>Escalate: Cons, anaesthetics + CEPOD, ?micro input.</p>
+<p>&nbsp;</p>
+<p>Management:</p>
+<p class="i1">Medical - IV abx, fluid, NBM, dex, nebs,</p>
+<p class="i1">Surgical - ① USS drainage if small + accessible</p>
+</div></article>
+
+<article class="pg" data-t="Deep neck space infection (cont.) — Trans-oral / Trans-cervical drainage"><div class="n">
+<p>② Trans-oral drainage</p>
+<p class="i1">- Panendoscopy set + major H+N set + bipolar/monopolar/</p>
+<p class="i2">ligasure/clips</p>
+<p class="i1">- BD gag, linear incision through constrictor muscle, +</p>
+<p class="i2">blunt dissection, washout. + swab ?72hr NG.</p>
+<p>&nbsp;</p>
+<p>③ Trans-cervical drainage</p>
+<p class="i2">- Major H+N set + as above - panendo.</p>
+<p class="i2">- Transverse incision 2cm below mandible in skin crease,* blunt dissect superiorly towards skull base between SCM + posterior belly digastric/straps. Washout + swab, Corrugated drain.</p>
+<p>&nbsp;</p>
+<p>Considerations for both: ① Shared airway plan ② May need awake fibreoptic intubation, ③ may need emergency trachy if that fails - so be scrubbed with set ④ Risk of anaesthetist deroofing collection on intubation + aspiration</p>
+<p>&nbsp;</p>
+<p>* or incision across anterior border SCM - better access, worse scar. Middle thyroid + facial vein will need controlling.</p>
+</div></article>
+
+<article class="pg" data-t="Post-op / Parapharyngeal space / Retropharyngeal space"><div class="n">
+<h3><u>Post-op</u></h3>
+<p class="i1">- ITU/airway trained ward, SLT, Dieticians if NBM,</p>
+<p>anaesthetics,</p>
+<p class="i1">- leave intubated if significant oedema.</p>
+<p class="i1">- IV Abx + Dex</p>
+<p class="i1">- No improvement → repeat CT</p>
+<p class="i1">- Ongoing feeding issues → water soluble swallow.</p>
+<p>&nbsp;</p>
+<h3>Parapharyngeal space</h3>
+<p class="i1">- abscesses in ¬kids, more common than retro</p>
+<p class="i1">- tonsillitis, quinsy, dental, supraglottitis</p>
+<p class="i1">- Inverted triangle shape</p>
+<p class="i2">- skull base → greater cornu of hyoid</p>
+<p class="i2">- medial = pretracheal fascia, lateral = parotid/mandible/</p>
+<p class="i2">lateral pterygoid. posterior = prevertebral fascia.</p>
+<p>&nbsp;</p>
+<h3>Retropharyngeal space</h3>
+<p class="i1">- children - suppurative LN post URTI/sinusitis.</p>
+<p class="i1">- Clivus → T2/T4.</p>
+<p class="i1">- lateral = parapharyngeal space/carotid sheath,</p>
+<p class="i1">- posterior = prevertebral fascia, anterior = posterior wall of</p>
+<p class="rt">pharynx.</p>
+</div></article>
+
+<article class="pg" data-t="Spaces connected / Complications"><div class="n">
+<p class="i1">- 2 spaces are connected, allowing either to result in mediastinitis.</p>
+<p>&nbsp;</p>
+<h3><u>Complications</u></h3>
+<p class="i2 row"><span>- Airway</span><span>- Infective spread</span></p>
+<p class="i2 row"><span>- Septic shock</span><span>&nbsp; - Skull base osteomyelitis</span></p>
+<p class="i2 row"><span></span><span>&nbsp; - CN palsy</span></p>
+<p class="i2 row"><span></span><span>&nbsp; - mediastinitis (50% mortality)</span></p>
+<p class="i2 row"><span></span><span>&nbsp; - Lemierres</span></p>
+<p>Late = fistula formation.</p>
+</div></article>
+
+<article class="pg" data-t="Calcium derangement — Hyper"><div class="n">
+<h2><u>Calcium derangement</u></h2>
+<p class="rt">Normal calcium 2.2-.6</p>
+<h3><u>Hyper</u></h3>
+<p class="i1">- Primary ↑<s class="x">▬</s> PTH = 80% single parathyroid adenoma,</p>
+<p class="i1">20% gland hyperplasia.</p>
+<p>&nbsp;</p>
+<p>Only ?operate if :</p>
+<p class="i2">- Albumin adjusted Ca &gt;2.85</p>
+<p class="i2">- Hypercalcemia symptoms (thirst/polyuria/constipation)</p>
+<p class="i2">- End organ disease</p>
+<p class="i3">- Osteoporosis</p>
+<p class="i3">- Renal stones</p>
+<p class="i3 row"><span>- Fragility #s.</span><span>NICE 2019.</span></p>
+<p>&nbsp;</p>
+<p class="i1">- Localise with combo of sestamibi, SPECT, USS + MRI.</p>
+<p class="i2">- 4D CT is best, but 50x radiation</p>
+<p>&nbsp;</p>
+<p>Acute symptoms = ① arrythmia, ② AKI, ③ mental change, ④ dehydration</p>
+<p class="i1">- Medics/ICU + ① Fluid ② meds r/v + stop contributors, ③ ? IV Bisphosphonates.</p>
+</div></article>
+
+<article class="pg" data-t="Hypocalcaemia"><div class="n">
+<p class="row"><span><u>Hypocalcaemia.</u></span><span>typically if &lt;1.9 Ca.</span></p>
+<p class="i1">- Post thyroid/parathyroid</p>
+<p class="i1">- Sx: ① perioral tingling, ② Extremity tingling, ③ muscle twitch/</p>
+<p class="i1">cramp ④ <s class="x">▬</s> Chvostek's sign, ⑤ Trousseau's sign</p>
+<p class="i1">- Severe symptoms : ① Laryngospasm (stridor), ② seizures, ③</p>
+<p class="i2">long QT.</p>
+<p>&nbsp;</p>
+<h3>Investigations</h3>
+<p class="i1">- ECG, Ca, PTH (normal PTH → likely rapid correction),</p>
+<p class="i1">U+E.</p>
+<p>&nbsp;</p>
+<p class="row"><span><u>Management</u></span><span>BAETS 2024</span></p>
+<p>① check Ca &lt;12hrs post op,</p>
+<p class="i1">- &gt;2.1 - No symptoms = NA, Symptoms = check in 24hrs,</p>
+<p class="i1">- 2-2.1 +<span class="up">symptoms</span> Calcichew (Vit D + Ca) QDS + check 12hrly,</p>
+<p class="i1">- <s>1.8-2</s> <span class="up">No symptoms</span>→ NA + check in 24hrs,</p>
+<p class="i1">- 1.8-2 - calcichew + 12hrly (regardless of symptoms)</p>
+<p class="i1">- &lt;1.8 / severe symptoms =</p>
+<p class="i2">① - 10ml 10% calcium gluconate in 100mls / 1hr</p>
+<p class="i2">② - 40ml 10% in 1L over 24hrs + calcichew QDS.</p>
+</div></article>
+
+<article class="pg" data-t="Penetrating neck trauma"><div class="n">
+<div class="mr"><u>Airway threat +/- haemorrhage</u><br>- RESUS<br>- MTC +/- MHP<br>- SHO = FNE + light<br>- tell cons.</div>
+<h2>Penetrating neck trauma.</h2>
+<p><u>Zones of the neck</u></p>
+<p class="i2">① sternal notch to cricoid</p>
+<p class="i2">② cricoid to angle of mandible</p>
+<p class="i2">③ Angle of mandible to skull base.</p>
+<p><u>High vs low velocity</u></p>
+<p class="i1">- High (e.g. gunshot) - small entry/exit, but greater risk of internal surrounding tissue injury due to cavitation/shockwave effects.</p>
+<p class="i1">- Low (e.g. stab)</p>
+<p><u>Trajectory</u></p>
+<p class="i1">- High → low (e.g stab) = ↑ risk to zone 1 / thoracic structures.</p>
+<p><u>Deep vs superficial</u> → if breach <s class="x">▬</s> of platysma</p>
+<p>&nbsp;</p>
+<p><u>On r/v</u></p>
+<p class="i1">- <s class="x">▬</s> speak to patient - A assessment. if A stable +/- haemorrhage being managed elsewhere ⇒ brief history</p>
+<p class="i2">- Mechanism, timing, pmx, dx, AMPLE</p>
+<p>&nbsp;</p>
+<p>Overleaf</p>
+</div></article>
+
+<article class="pg" data-t="Penetrating neck trauma (cont.) — A-E"><div class="n">
+<h3><u>A-E.</u></h3>
+<p class="i1">- <span class="box" style="border-radius:1em">C-spine</span> immobilise + <span class="box" style="border-radius:1em">Exsanguinating haemorrhage</span>*</p>
+<p class="i1">- Ⓐ +/- history (overleaf)</p>
+<p class="i2">- whole sentences, dysphonia, added sounds</p>
+<p class="i2">- Bubbling from wound, surgical emphysema, <s class="x">▬</s> obvious distortion of airway anatomy (inc. haematoma compression).</p>
+<p class="i1">- FNE with anaesthetist - tracheal breach, laryngeal oedema, VC movement, supraglottic ecchymosis</p>
+<p class="i1">- If airway compromise:</p>
+<p class="i2">ⓐ RSI by anaesthetics - (but = difficult airway, therefore might result in false passage, +/- worsening surgical emphysema, failure ∵ odd anatomy, loss of ventilation due to drugs)</p>
+<p class="i2">ⓑ → theatre for Awake intubation if stable</p>
+<p class="i2">ⓒ cricothyroidectomy if ¬intubate ¬ventilate.</p>
+<p class="i3">+ → theatre for definitive management.</p>
+<p>&nbsp;</p>
+<p>* Pulsatile bleeding from neck, significant expanding haematoma</p>
+<p class="i1">Initial = direct pressure, TXA, surgicel/flow seal to tamponade, then will likely need definitive surgical</p>
+<p class="i1">- Zone 2 = surgical, Zone 1/3 = angiography + endovascular repair due to access</p>
+</div></article>
+
+<article class="pg" data-t="Penetrating neck trauma (cont.) — B to E, Examination, Management"><div class="n">
+<p>Ⓑ</p>
+<p class="i1">- Normal steps + ? pneumo/haemo (especially if downward trajectory)</p>
+<p>Ⓒ - Normal steps + (VBG, bloods, cannula ×2, G+S, clotting, IVF +/- MHP, TXA, pressure / foley catheter to tamponade, surgical etc.</p>
+<p>Ⓓ+Ⓔ - GCS, pupils + temp, + BM, + full examination</p>
+<h3><u>Examination</u></h3>
+<p class="i1">① - Classify neck injury</p>
+<p class="i2">- Zone &nbsp; - Depth &nbsp; - trajectory &nbsp; -</p>
+<p class="i1">+/- fb. &nbsp; - swellings, emphysema, pain, <span class="up">leaking</span> excess saliva +/- amylase (salivary gland injury, pharynx / oesophagus injury)</p>
+<p class="i1">② - Oral - tongue, teeth blood in saliva.</p>
+<p class="i1">③ Ear - lacerations, otorrhoea/blood (send for B2 transferrin), Battle's sign ; otoscopy = haemotympanum, EAC step, perf.</p>
+<p class="i1">④ Cranial nerve -</p>
+<p class="i3">VII, IX, X, XI, XII</p>
+<p>&nbsp;</p>
+<h3><u>Management</u></h3>
+<p class="i1">- ① Immediate operation <span class="up">active haemorrhage or threatened airway</span>; pulsatile bleed, expanding haematoma, airway compromise, sig. air escape, sub cutaneous emphysema <span class="up">+ CT/vascular.</span>, shocked, May not be suitable for CT, + theatre stuff + cons.</p>
+<p class="i1">② Stable ; CT trauma + angio.</p>
+</div></article>
+
+<article class="pg" data-t="Penetrating neck trauma (cont.) — With imaging, Post-op, Key points"><div class="n">
+<div class="mr">* fascia around these vessels prevent collapse and allow air entry.</div>
+<p>With imaging (+ d/c with cons)</p>
+<p class="i2">- Conservative (NBM if ? oesophageal / pharynx, trendelenburg to prevent air embolus via. IJV + subclav*</p>
+<p class="i2">- Medical (Dex, adrenaline, PPI, fluids, tetanus, IV Abx)</p>
+<p class="i2">- Surgical</p>
+<p class="i3">- Direct laryngoscopy, pharyngoscopy, rigid bronchoscopy, oesophagoscopy, +/- neck exploration +/- tracheostomy</p>
+<p class="i3">- <s>laryngoscopy</s> <span class="up">tracheostomy</span> + panendoscopy sets + trachy tubes, + bipolar + monopolar.</p>
+<p class="i3">- Enlarge incision if access required, raise subplatysmal flaps, retract SCM to view sheath, explore injury tract, water + valsalva for air leak, washout, drain, NG under direct vision.</p>
+<p class="i1">- Post-op : MDT (SLT, ITU, Dieticians, ENT +/- other surg)</p>
+<p class="i4">- water soluble contrast swallow</p>
+<p class="i4 row"><span>- Nurse at 45° ↓ oedema.</span><span>- IV PPI + Dex</span></p>
+<p class="i4 row"><span>- NBM + NG</span><span>- ? repeat panendoscopy.</span></p>
+<h3><u>Key points</u></h3>
+<p class="i1">- 10% injury to carotid. Repair with vascular ∵ ↓ risk of CVA</p>
+<p class="i1">- IJV most common vessel injury, ∵ lateral, thin wall, <s>superficial</s> <span class="up">large size</span>, repaired under direct vision or ligated</p>
+<p class="i1">- Never clamp neck vessel</p>
+</div></article>
+
+<article class="pg" data-t="Zone 1 / 2 / 3 structures"><div class="n">
+<h3>Zone 1 structures</h3>
+<div class="boxes"><span class="box">- Common carotid &nbsp; - subclav vessels<br>- Vertebral arteries &nbsp; - IJV<br>- Innominate</span></div>
+<div class="boxes"><span class="box">- trachea &nbsp; - lung apices</span></div>
+<p>- oesophagus &nbsp; <span class="box">- sympathetic chain &nbsp; - Vagus<br>- recurrent laryngeal</span></p>
+<p>- thyroid</p>
+<p>&nbsp;</p>
+<h3>Zone 2 structures</h3>
+<div class="boxes"><span class="box">- Common carotid &nbsp; - IJV<br>- carotid bifurcation + ICA/ECA</span> <span class="box">- larynx<br>- trachea</span></div>
+<div class="boxes"><span class="box">- hypopharynx &nbsp; - oesophagus</span> <span class="box">- submandibular duct/gland</span></div>
+<div class="boxes"><span class="box">- CN X &nbsp; - CN XI &nbsp; - CN XII &nbsp; - RLN &nbsp; - SNS chain</span></div>
+<p>&nbsp;</p>
+<h3><u>Zone 3</u></h3>
+<div class="boxes"><span class="box">- ICA + ECA &nbsp; - Vertebral artery &nbsp; - IJV</span></div>
+<div class="boxes"><span class="box">CN VII, IX, X, XI, XII</span> - Pharynx &nbsp; - Parotid.</div>
+</div></article>
+
+<article class="pg" data-t="Blunt neck trauma"><div class="n">
+<h2><u>Blunt neck trauma.</u></h2>
+<p class="i1">- Similar work up for penetrating, but injury patterns are different!</p>
+<p class="i4">↙ see overleaf for Denver criteria.</p>
+<p>① Blunt vascular injury</p>
+<p class="i2 row"><span>- Carotid artery dissection</span><span>- Vertebral artery dissection</span></p>
+<p class="i2">- Pseudoaneurysm. &nbsp; → delayed onset CVA.</p>
+<p>Check for: ⓐ stroke symptoms, ⓑ carotid bruit, ⓒ Horners.</p>
+<p>&nbsp;</p>
+<p>② Cervical spine # → immobilise, <u>but</u> Airway takes precedence if can't be maintained with immobilisation</p>
+<p>&nbsp;</p>
+<p>③ laryngeal <s class="x">▬▬</s> <span class="up">fracture</span></p>
+<p class="i2">- Airway symptoms, pain on swallowing, loss of <u>thyroid cartilage prominence</u></p>
+<p>&nbsp;</p>
+<p class="i1">Schaefer classification</p>
+<p class="i2">G1 - oedema ¬# → Conservative/medical + admit</p>
+<p class="i2">G2 - moderate oedema, ¬displaced # → admit + observe +/- panendo</p>
+<p class="i2">G3 - Big oedema/displaced # [ VC immobility → Panendo + often trachy</p>
+<p class="i2">G4 - Sig. mucosal injury/anterior larynx disruption/unstable # → trachy + panendo</p>
+<p class="i2">G5 - laryngotracheal separation → trachy</p>
+</div></article>
+
+<article class="pg" data-t="Denver classification"><div class="n">
+<h3><u>Denver classification</u></h3>
+<p class="i2">- Done via CTA.</p>
+<p class="i2">G1 - small intimal tear, &lt;25% narrowing.</p>
+<p class="i2">G2 - Dissection +/- intramural haematoma, &gt;25% stenosis</p>
+<p class="i2">G3 - Outpouching - pseudoaneurysm.</p>
+<p class="i2">G4 - Occluded vessel with no bleeding</p>
+<p class="i2">G5 - Transection with bleeding</p>
+<p>&nbsp;</p>
+<p>G1-4 = ① likely no emergent procedure ② Antithrombotics, ③ Repeat CTA.</p>
+<p>G5 - Vascular repair</p>
+<p>&nbsp;</p>
+<h3><u>Key</u></h3>
+<p class="i1">- Initial symptoms may be minimal</p>
+<p class="i1">- External injuries may seem minimal</p>
+</div></article>
+
+<article class="pg" data-t="Trachy tubes"><div class="n">
+<h2>Trachy tubes</h2>
+<p>Size = mm of internal lumen</p>
+<p class="i1">- size 3 = smallest regularly used size in paeds</p>
+<p>&nbsp;</p>
+<p>Neonatal vs paeds trachys = difference in <u>length</u> - &lt;1yr = neonatal.</p>
+<p>&nbsp;</p>
+<p>Child vs adult considerations</p>
+<p class="i1">- child = shorter neck ∴ harder to secure the trachy → tied secure, rather than velcro</p>
+<p class="i1">- Rarely use fenestrated in children ∵</p>
+<p class="i2">① tube too small</p>
+<p class="i2">② too hard to suction</p>
+<p class="i1">- Rarely use inner cannula ∵ would take up too much space in an already narrow airway</p>
+</div></article>
+
+<article class="pg" data-t="Paediatric airway"><div class="n">
+<h2>Paediatric airway</h2>
+<p>Anatomical differences from adults</p>
+<p class="i2 row"><span>- Narrow nares</span><span>- narrower airways</span></p>
+<p class="i2 row"><span>- Larger tongue</span><span>- Higher larynx (C3-4 vs C6)</span></p>
+<p class="i2 row"><span>- Larger occiput (∴ flexed)</span><span>- More anterior larynx</span></p>
+<p class="i2 row"><span>- larger epiglottis</span><span>- smaller + more reactive subglottis.</span></p>
+<p class="i2 row"><span></span><span>- adult = narrowest at <s>cricoid</s> <span class="up">glottis</span>, paed = cricoid</span></p>
+<p><u>Neonate differential</u></p>
+<p class="i2 row"><span>① Subglottic stenosis</span><span>② VC palsy</span></p>
+<p class="i2 row"><span>③ Choanal atresia</span><span>④ Craniofacial abnormality*</span></p>
+<p class="i2 row"><span>⑤ Congenital tracheal stenosis</span><span>⑥ tracheomalacia</span></p>
+<p class="i2 row"><span>⑦ laryngomalacia</span><span>⑧ laryngeal webs</span></p>
+<p class="i1 row"><span>⑨ Infantile haemangioma.</span><span>⑩ Respiratory papillomatosis</span></p>
+<p class="i1 row"><span>⑪ vallecular cyst</span><span>⑫ laryngeal cleft.</span></p>
+<p>① Narrowing between VCs + proximal trachea</p>
+<p class="i1">- Most commonly 2ndry to <span class="up">reflux + low birth weight.</span>intubation, but can be congenital (T21 high risk)</p>
+<p class="i1">- Myer-Cotton G1 &lt;50% obstruction, G2-50-70, G3 70-99, G4 = 100%</p>
+<p class="i1">- Presentation may be triggered following URTI ∵ inflammation ↓ narrowing.</p>
+<p>* Pierre Robin, Goldenhar, T21, Treacher Collins</p>
+</div></article>
+
+<article class="pg" data-t="Paediatric airway (cont.) — ② VCP, ③ Choanal atresia"><div class="n">
+<p class="r" style="font-size:.86em;line-height:1.35">** ∵ ① bulky tongue base, ② tubular (Ω shaped) epiglottis that flops posteriorly.</p>
+<p class="bl" style="font-size:.86em;line-height:1.35">* Associated with CHARGE, Treacher C, VACTERL, DiGeorge, T18. Manage by serial stent dilatation, either oropharyngeal or endoscopic nasal access - risk of restenosis, base of skull #, perforation</p>
+<p class="r" style="font-size:.86em;line-height:1.35">*** → ① suction nose, ② O₂ ③ OP airway.</p>
+<h3>② VCP</h3>
+<p class="i1">- 10% of congenital laryngeal lesions</p>
+<p class="i1">- Occurs in 18% of pre-term &lt;26wks.</p>
+<p class="i1">- 2<sup>nd</sup> most common cause of congenital stridor</p>
+<p>Commonly idiopathic, but consider:</p>
+<p class="i1">- CNS lesion (CP, Chiari, Hydrocephalus)</p>
+<p class="i1">- Trauma during birth</p>
+<p>Bilateral → acute presentation, inspiratory stridor.</p>
+<p class="i1">- Distinguish from laryngomalacia ∵ crying → worse + less positional,</p>
+<p>Unilateral → weak cry + dysphonia + aspiration, but less likely airway emergency</p>
+<p class="i1">- May present with recurrent URTI 2° aspiration</p>
+<p>&nbsp;</p>
+<h3>③ Choanal atresia* <span style="font-weight:400;font-family:inherit;font-size:15px">(choana = posterior nasal aperture)</span></h3>
+<p class="i1">- 1/5000-8000 children</p>
+<p class="i1">- Uni/bilateral + bony/membranous +/- other craniofacial abnormalities <span class="r">- If any syndromic features → involve genetics</span></p>
+<p class="i1">- Bilateral<span class="r">***</span> → emergency ; paradoxical cyanosis (resolves after crying), short feeding duration <span class="bl">- obligate nasal breathers</span><span class="r">**</span></p>
+<p class="i1">- Uni - later in life ; unilateral rhinorrhoea, OM ipsilateral ear,</p>
+<p><span class="bl">- examine with FNE or 8F catheter - CT for surgical planning</span>, <span class="r">cold spatula test.</span></p>
+<p class="i2"><span class="bl">MLB ?other airway lesions</span> &nbsp; <span class="r">+ do <u>CT</u></span></p>
+</div></article>
+
+<article class="pg" data-t="Paediatric airway (cont.) — ④ Pierre-Robin, ⑤, ⑥ Tracheobronchomalacia"><div class="n">
+<p>④ - "Pierre-Robin Sequence" - small mandible, posteriorly displaced tongue, cleft palate</p>
+<p class="i3">- can also be found in other, non-PR syndromes.</p>
+<p>&nbsp;</p>
+<p>⑤ Narrowing of tracheal lumen</p>
+<p class="i2">- Most commonly due to complete tracheal rings (rather than U shaped)</p>
+<p class="i2">- Associated with cardiovascular abnormalities</p>
+<p>&nbsp;</p>
+<p>⑥ Tracheobronchomalacia - collective term. - <span class="up">excessively collapsible.</span> dynamic compressibility</p>
+<p class="i1">- Primary = congenital abnormality of the trachea itself. Usually a result of immature cartilage.</p>
+<p class="i2">- Can be associated with other congenital abnormalities</p>
+<p class="i2">- In some instances can be a direct result of another abnormality - e.g. vascular ring (aorta forms a complete ring around the trachea + compresses it). &nbsp; - TOF strongly associated.</p>
+<p class="i1">- Secondary (overleaf)</p>
+</div></article>
+
+<article class="pg" data-t="Paediatric airway (cont.) — Secondary TBM, ⑦ Laryngomalacia, ⑧ Laryngeal webs"><div class="n">
+<div class="mr">Some classify as primary, secondary and <u>compressive</u></div>
+<p style="clear:both">Secondary tracheo/bronchomalacia. - development following an additional insult (usually later in life) to a developmentally normal trachea.</p>
+<p>&nbsp;</p>
+<p class="i1">- Overall incidence of c. 1/1500 infants.</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<div style="border-left:2px solid var(--rule);padding-left:.6em;margin-left:-.6em">
+<p class="i3" style="font-size:.86em;line-height:1.35">doesn't present at birth ∵ airflow ¬↑ enough to cause collapse. Starts 4-6wks, clearest at 6m.</p>
+<p class="row"><span>⑦ laryngomalacia.</span><span class="rt">1/2000</span></p>
+<p class="i2">- Most common cause of stridor in <u>neonates</u></p>
+<p class="i2">- Affects the supraglottic area.</p>
+<p class="i2">- Dynamic collapse of supraglottic airway on inspiration.</p>
+<p class="i2">- Anatomical abnormalities inc: ① redundant supraglottic mucosa, ② elongated Ω shaped epiglottis, ③ shortened aryepiglottic folds.</p>
+<p class="i2">- 90% self-resolve<span class="up">by 2yrs</span>. If needed, diagnose on MLB +/- supraglottoplasty.</p>
+</div>
+<p>&nbsp;</p>
+<p>⑧ Laryngeal webs - results from failure of larynx to recannulate in utero.</p>
+<p class="i2">- Rare - 5% of congenital laryngeal abnormalities.</p>
+</div></article>
+
+<article class="pg" data-t="Cohen classification / ⑨ Infantile haemangioma"><div class="n">
+<div class="bl" style="font-size:.86em;line-height:1.35;margin-bottom:.6em">
+<p>** Management <span class="up">hypoglycaemia, Bradycardia, bronchospasm, hypotension</span></p>
+<p class="i1">- conservative</p>
+<p class="i1">- medical ; ① 1mg/kg propanolol OD 1/52 ② steroid injections or PO</p>
+<p class="i1">- surgical ; only done if failure of medical, in high output cardiac failure.</p>
+<p class="i2">- may need trachy whilst doing medical.</p>
+</div>
+<h3>Cohen classification</h3>
+<p class="i2">- type <u>1</u> &lt;35% glottis involved + web is thin</p>
+<p class="i2">- type 2 &nbsp;35-50%, thin</p>
+<p class="i2">- type 3 &nbsp;50-70% + thick +/- include cartilage.</p>
+<p class="i2">- type 4 &nbsp;70-90% + thick</p>
+<p>&nbsp;</p>
+<h3>⑨ <u>Infantile haemangioma</u>**</h3>
+<p class="i2">- Most common benign vascular tumour, but rare in the airway</p>
+<p class="i2">- Mean age at presentation 3-4 months.</p>
+<p class="i2">- typically subglottic (∴ biphasic stridor)</p>
+<p class="i2">- Associated with cutaneous haemangioma in a <u>beard distribution</u> - 50% of cases have cutaneous haemangioma somewhere, if have cutaneous → risk of GI/liver lesion</p>
+<p class="i2">- Commonly involute by 12m. *</p>
+<p class="i4 bl">↳ MLB +/- Head/Liver MRI +/- USS.</p>
+<p>&nbsp;</p>
+<p>+ Respiratory papillomatosis (overleaf).</p>
+<p>&nbsp;</p>
+<div class="bl">
+<p>* Can be intracranial - also indicated by beard distribution cutaneous lesions</p>
+<p class="i1">- Segmental haemangiomas arise from 4 facial segments roughly corresponding S1 = V1, S2 = V2 etc. S1 = opthalmic = intracranial</p>
+<p class="rt">S3 = mandibular = airway.</p>
+</div>
+</div></article>
+
+<article class="pg" data-t="Additional dx / Paeds vs ENT / ⑩ Respiratory papillomata"><div class="n">
+<div class="row" style="font-size:.86em;line-height:1.35;margin-bottom:.6em">
+<div class="r"><p>** Derkay score.</p><p class="i1">- 3 - 15, clinical and anatomical.</p></div>
+<div><p>* patients require multiple procedures</p><p class="i1">- Avoid trachy due to risk of distal spread</p><p class="i1">- Derkay scoring</p><p class="i2">- anatomical score (/75, 0-3 for each area)</p><p class="i2">- clinical score - voice, stridor, urgency of assessment</p></div>
+</div>
+<h3>Additional dx :</h3>
+<p class="i1">① Fb - more likely 6m - 3yrs</p>
+<p class="i1">② Bronchiolitis - 1-9m,</p>
+<p class="i1">③ Croup - 2yrs (range 6m - 6yrs)</p>
+<p class="i1">④ Epiglottitis - 1-6yrs if not vaccinated.</p>
+<p class="i1">⑤ Respiratory papilloma,</p>
+<h3 class="i1"><u>Paeds vs ENT</u></h3>
+<p class="i2">- ENT will be involved if ① acute airway emergency with diagnostic uncertainty</p>
+<p class="i2">② - 3x presentations as 'croup' → ENT r/v ?structural cause, but done when acute problem resolved.</p>
+<p class="i2">- Not involved for predominantly <u>lower</u> airway disease (e.g. wheezy / bronchy child).</p>
+<p>&nbsp;</p>
+<h3>⑩ Respiratory papillomata.<span class="r">**</span> <span class="r" style="font-family:inherit;font-weight:400;font-size:15px">D*x = nodules / chronic laryngitis? (GORD)</span></h3>
+<p class="i2">- Typical presentation 3-5yrs</p>
+<p class="i2">- Vertical transmission from mother ?genital warts</p>
+<p class="i2">- HPV 6 + 11 - 11 more aggressive → presents younger</p>
+<p class="i2">- Sx: Hoarse voice, noisy breathing, cough. <span class="r">Rare risk of malignant transformation.</span></p>
+<p class="i3">- Occasional acute presentation with stridor, distress worsened.</p>
+<p>- Management - biopsy to confirm diagnosis + cold steel / microdebrider removal <span class="up r">CO₂ laser is an option, but risk of thermal damage + scar</span></p>
+<p class="i1">- Gardasil vaccine, cidofovir directly injected, α interferon (bad side effects)</p>
+<p class="r">- commonly need multiple procedures.</p>
+</div></article>
+
+<article class="pg" data-t="Paeds hoarse voice / desaturating on crying / Neonatal nasal obstruction"><div class="n">
+<p>Paeds <u>hoarse voice<span class="up">/cry</span> dx</u> without stridor:</p>
+<p class="i2">- UL VC palsy (often congenital)</p>
+<p class="i2">- VC nodule (5-10yrs) - vocal abuse Hx</p>
+<p class="i2">- Respiratory papillomatosis</p>
+<p class="i2">- Acute laryngitis (URTI associated)</p>
+<p class="i2">- (croup) - commonly has stridor though.</p>
+<p>&nbsp;</p>
+<div class="bl">
+<p>Paeds desaturating on crying (not immediately post birth.)</p>
+<p class="i1 row"><span>- Laryngomalacia</span><span>- Bronchiolitis.</span></p>
+<p class="i1 row"><span>- Haemangioma</span><span>- VC palsy</span></p>
+<p class="i1">- Subglottic stenosis</p>
+</div>
+<p>&nbsp;</p>
+<div class="r">
+<p>Neonatal nasal obstruction ddx :</p>
+<p class="i1">- Choanal atresia</p>
+<p class="i1">- Pyriform aperture stenosis ← the bony entrance to the nasal cavity.</p>
+<p class="i4" style="font-size:.86em;line-height:1.35">↳ borders = lateral process of maxilla, nasal bones superiorly, inferior = maxilla + anterior nasal spine</p>
+<p class="i1">- Encephalocele</p>
+<p class="i1">- Dermoid cyst</p>
+<p class="i1">- turbinate hypertrophy</p>
+<p class="i1">- Benign nasal tumour.</p>
+</div>
+</div></article>
+
+<article class="pg" data-t="Paeds airway definitive management — Subglottic stenosis, Laryngomalacia"><div class="n">
+<div class="r rt" style="font-size:.86em;line-height:1.35">
+<p>* May also do ( Polysomnography</p>
+<p>Echo - ? pulmonary hypertension</p>
+<p>↳ ↓O₂ ↑CO₂ → pulmonary vasoconstriction → ↑arterial pressure → HTN</p>
+</div>
+<h2>Paeds airway definitive management</h2>
+<p>Subglottic stenosis - MLB diagnosis</p>
+<p class="i1">- Medical ; treat URTI, PPI, Larynx rest</p>
+<p class="i1">- Surgical ; - G1 + 2 ; Endoscopic - balloon dilatation / cold steel division (or laser, but ? ↑ risk scar + recurr)</p>
+<p class="i3">- G3 + 4 / recurrence ; Open laryngotracheal reconstruction.</p>
+<p class="i4">- cartilage stenting (to hold open)</p>
+<p class="i4">- cricotracheal resection of segment + anastomosis</p>
+<p>&nbsp;</p>
+<p class="r rt" style="font-size:.86em;line-height:1.35">↱ if untreated → failure to thrive, cor pulmonale, pectus excavatum</p>
+<p><span class="r">**</span>Laryngomalacia - MLB diagnosis <span class="r">* - ⅓ of cases also have synchronous airway abnormalities.</span></p>
+<p class="i1">- Conservative ; PPI, feeding support (smaller + more frequent, upright positioning <span class="up r">+ thickening</span> + ?NG if severe), monitor WG - if weight ↑ → w+w.</p>
+<p class="i1">- Surgical if: failure to thrive, cyanotic spells, sig. stridor at rest, developing pulmonary hypertension (due to O₂ ↓)</p>
+<p class="i2">- supraglottoplasty - c. 90% success rate,</p>
+<p class="i3">- Complications: bleeding, infection, airway oedema, aspiration, supraglottic stenosis, webs.</p>
+<p class="r" style="font-size:.86em;line-height:1.35">** in continuity with pharyngomalacia above, and tracheomalacia below.</p>
+</div></article>
+
+<article class="pg" data-t="Paed airway management"><div class="n bl">
+<h2><u>Paed airway management</u></h2>
+<p>Paed desaturating : ① → paed resus, ② crash + anaesthetics, ③ paeds drs, ④ on call cons ⑤ SHO with headlight + FNE (paed).</p>
+<p class="i2">- APLS protocol. &nbsp; - keep child calm.</p>
+<p>&nbsp;</p>
+<p>Ⓐ - ?stridor + characterise to localise ? ① 1ml adrenaline <span class="up">1:1000</span> in 4ml NaCl neb, mask if too distressing to child, ② heliox (helium + O₂, ↓ WoB temporarily - helium = low density ∴ less turbulent flow), ③ 150mcg/kg dex IV</p>
+<p class="i1">- FNE with anaesthetist for shared airway plan OR if unstable → theatre + ventilating bronchoscope + standby trachy set.</p>
+<p class="i2">- ? laryngomalacia, stenosis, haemangioma, VC palsy, fb, infection</p>
+<p>Ⓑ Obs + signs of ↑ WoB (head bobbing, tracheal tug, sternal recession, accessory muscles, cyanosis) + auscultate (wheeze/creps ?aspiration</p>
+<p class="i1">- High flow nasal O₂ (if not in theatre)</p>
+<p>&nbsp;</p>
+<p style="color:var(--ink)">Ⓒ HR, Cap R, BP, Bloods + IV + VBG, → instability, 10ml/kg 0.9%.</p>
+<p class="i1">- +/- sepsis 6 ? infection</p>
+<p style="color:var(--ink)">Ⓓ+Ⓔ standard, inc. full body ? haemangioma</p>
+</div></article>
+
+<article class="pg" data-t="History (if stable) / Escalate"><div class="n">
+<h3><u>History</u> (if stable)</h3>
+<p class="i1">- ?stridor (onset, type, triggers, change around crying/feeding)</p>
+<p class="i1">- Normal cry / voice</p>
+<p class="i1">- Cough + ?characterise (?bark)</p>
+<p class="i1">- Feeding well? ?short ?aspirates ?desaturate</p>
+<p class="i1">- Reflux</p>
+<p class="i1">- URTI symptoms &nbsp; +/- recurrent infections &nbsp; +/- systemically well</p>
+<p class="rt" style="font-size:.86em;line-height:1.35">↳ nappies<br>↳ fever</p>
+<p class="i1">- Risk of fb inhalation</p>
+<p>&nbsp;</p>
+<p class="i1">- Birth history ?prem ?NICU ?intubation ?birth trauma (?VC)</p>
+<p class="i2">- Scans normal?</p>
+<p class="i2">- Vaccinations + see red book</p>
+<p>&nbsp;</p>
+<p class="i1">- Meds, allergies, household smoking, siblings, last feed, weight</p>
+<p class="i1">- If ?aspirate → CXR</p>
+<p>&nbsp;</p>
+<h3><u>Escalate</u></h3>
+<p class="i1">- D/w cons. If stable <span class="up">→ paeds</span>, if 3x → ENT OP, if unstable → admit +/- procedure after cons r/v.</p>
+</div></article>
+
+<article class="pg" data-t="MLB procedure / R/v of other airway aspects / Consent"><div class="n">
+<p style="font-size:.86em;line-height:1.35">* Vallecular cyst ; base of tongue cyst <span class="up">posteriorly</span> displacing epiglottis → 2ndry laryngomalacia.</p>
+<p style="font-size:.86em">**</p>
+<p>&nbsp;</p>
+<h3><u>MLB procedure</u></h3>
+<p class="i1">- head by anaesthetic trolley</p>
+<p class="i1">- Spontaneous ventilation to r/v chords properly + see dynamic changes via NPA</p>
+<p class="i1">- LA spray cords before instrumentation to prevent laryngospasm.</p>
+<p class="i1">- Nasal O₂</p>
+<p>&nbsp;</p>
+<p>R/v of other airways aspects :</p>
+<p class="i2">- Pharynx : tonsils, tongue base, vallecula cyst*</p>
+<p class="i2">- Larynx : laryngomalacia, <span class="up">laryngeal</span>cleft**, vc palsy, web, RRP</p>
+<p class="i4" style="font-size:.86em">↳ probe posterior glottis</p>
+<p class="i2">- subglottic : haemangioma, stenosis,</p>
+<p class="i2">- trachea : tracheomalacia, TOF, external vascular compression, tracheitis</p>
+<p class="i2">- Carina ; fb, bronchomalacia.</p>
+<p>&nbsp;</p>
+<p>Size subglottis with ET tube + GOSH chart.</p>
+<p>- If needed, <span class="up">divide</span> aryepiglottic folds + trim arytenoid mucosa.</p>
+<p>&nbsp;</p>
+<p>Consent 2 for : bleeding, infection, teeth/lips/gums/jaw, <span class="up">if intubate,</span> subglottic stenosis, recurrence, need for ITU</p>
+</div></article>
+
+<article class="pg" data-t="MLB set / Post-op / Airway plan"><div class="n">
+<p><u>Set</u> : Hopkins rod + stack, paeds MLB set inc lindholm + slotted laryngoscope, sickle knife, neuropatties + adrenaline 1:10000, suspension, flexible bronchoscope</p>
+<p>&nbsp;</p>
+<h3><u>Post-op</u> :</h3>
+<p class="i2">- ITU / HDU (especially if supraglottoplasty)</p>
+<p class="i2">- If oedematous, remain intubated till ↓ swelling</p>
+<p class="i2">- Head up</p>
+<p class="i1">- MDT + ENT AM cons r/v</p>
+<p class="i1">- IV PPI + Dex</p>
+<p class="i1">- SALT + Dietitians + Paeds, +/- FEES</p>
+<p class="i1">- Initially NBM.</p>
+<p class="i1">- Relook 3/12.</p>
+<p>&nbsp;</p>
+<h3>Airway plan :</h3>
+<p>Ⓐ ET tube &nbsp; Ⓑ Hopkins rod + intubate with ventilating bronchoscope, Ⓒ Bag <span class="up">then</span> Ⓓ trachy.</p>
+<p class="i3" style="font-size:.86em">↳ railroad ETT over hopkins to intubate.</p>
+</div></article>
+
+<article class="pg" data-t="Post-thyroidectomy bleed"><div class="n">
+<div class="ctr" style="font-size:.86em;line-height:1.35"><p>* BAETS guidance red flags</p>
+<div class="row" style="text-align:left;max-width:22em;margin:auto"><span>- Difficulty swallowing<br>- EWS deterioration<br>- swelling of neck<br>- Anxiety</span><span>- tachypnoea<br>- stridor</span></div></div>
+<h2>Post-thyroidectomy bleed.</h2>
+<p>Post thyroid SOB : ① haematoma, ② B/L VC palsy, ③ Extreme hypocalcaemia.</p>
+<p>&nbsp;</p>
+<p>En route : ① Advise nurse to start SCOOP (scalpel, suture cutter, artery clip, gauze) ② Airway compromise → 1ml in 4ml 1:1000 adrenaline + 6.6mg dex IV, ③ Consider crash for anaesthetic support ⑤ SHO with HL + FNE, ⑥ Operating cons / on call cons / anaesthetics.</p>
+<p>&nbsp;</p>
+<h3>ALS</h3>
+<p>Ⓐ Added sounds, dysphonia, neck swelling / site bleeding, r/v drains content - DESATS *</p>
+<p class="i2">- If ?haematoma → SCOOP as per BAETS (2021)</p>
+<p class="i3">- Skin exposure (remove dressing), Cut sutures, Open skin, Open muscle (through platysma + straps) (evacuate haematoma), Pack wound (+ cover with betadine soaked gauze). Profuse bleeding → artery clip + Maj. Haemorrhage + sit patient up if able.</p>
+<p class="i2">- SHO to sort CEPOD, anaesthetics, cons, theatres, <span style="font-size:.86em">← for arrest of bleed under GA.</span></p>
+<p>Ⓑ O₂, RR, WoB, + give high flow O₂ (as per BAETS)</p>
+<p>Ⓒ HR, BP, CR, full bloods + G+S, 2x access, if unstable 500ml bolus + TXA,</p>
+<p>Ⓓ+Ⓔ as per.</p>
+</div></article>
+
+<article class="pg" data-t="Thyroid bits (cont.) — History, FNE, Surgical management"><div class="n bl">
+<h2>Thyroid (cont).</h2>
+<p>- if airway doesn't improve with scoop, ? Ca or VC palsy - secure airway via ET, ? FONA if needed</p>
+<p>&nbsp;</p>
+<h3>History</h3>
+<p class="i1">- if able, patient for indication, side, pmx, dx, AMPLE</p>
+<p class="i1">- Op note ? intra op complications.</p>
+<p>&nbsp;</p>
+<p>If stable, FNE ? VC palsy, ? laryngeal oedema,</p>
+<p class="i2">- Semon's law - abductors are affected in VC trauma before adductors. ∴ incomplete injury → midline + worse obstruction. complete injury → paramedian.</p>
+<p class="i2">- Check no other obstructions in oropharynx</p>
+<p>&nbsp;</p>
+<p>Surgical management : Arrest of bleed + neck <span class="up">1 or 4.</span>exploration +/- trachy.</p>
+<p class="i1">- risks ; bleeding, infection, Nerve injury (RLN, SLN, Vagus), recurrence, transfusion, parathyroid injury - procedure harder as planes lost.</p>
+<p class="i1">- H+N set, trachy set, bipolar, adrenaline patties, trachy tubes, drain</p>
+<p class="i1">- Identify bleed (valsalva, saline), tie / ligate / bipolar, drain in</p>
+<p>Post-op : Abx, TXA, monitor drains, airway bed / ITU, PRN Nebs + dex,</p>
+</div></article>
+
+<article class="pg" data-t="Thyroidectomy / Thyroid management"><div class="n bl">
+<h3>Thyroidectomy</h3>
+<p class="i2">- risks ; bleeding, pain, infection, scar, haematoma, RLN injury, hypocalcemia, hypothyroid, need for further procedures.</p>
+<p class="i1">- Complications</p>
+<p class="i2">- Early = bleeding, nerve injury, thyroid / para ↓ function</p>
+<p class="i2">- Delayed = haematoma, calcium, infection</p>
+<p class="i2">- Late : need for Ca / Thy replacement, scar,</p>
+<p>&nbsp;</p>
+<h3 class="ctr"><u>Thyroid management</u></h3>
+<p class="rt" style="font-size:.86em;line-height:1.35">benign nodule,<br>Follicular adenoma ↙</p>
+<p class="row"><span>New lump :</span><span>Dx : Ca, benign nodule, functional, Graves, Hashimotos.</span></p>
+<p class="i1">- Onset, previous, growth, other lumps, dyspnoea, dysphagia, stridor, voice change (RLN involvement), bothering pt. cosmetically, thyroid symptoms, (↑/↓), Red flags,</p>
+<p class="i1">- Rx : age, previous irradiation, gender (F = ↑ nodules, M = ↑ cancerous), Hashimotos (→ lymphoma), Fhx / syndromes (Men 2)</p>
+<p>- O/E : listen to voice, neck exam, FNE for VC movement, thyroid signs.</p>
+<p>- Investigate : USS +/- FNA, TFT + autoantibodies.</p>
+<p class="i2">- U + thy grading.</p>
+<p class="i2">- Hemi + no need for completion if : ≤4cm (papillary),</p>
+</div></article>
+
+<article class="pg" data-t="Thyroid T Grading / Radioactive iodine / Thyroglobulin"><div class="n bl">
+<h3><u>Thyroid T Grading</u></h3>
+<p class="i1">- T1a &nbsp; &lt;1cm</p>
+<p class="i2">T1b &nbsp; 1-2cm</p>
+<p class="i2">T2 &nbsp; 2-4cm</p>
+<p class="i2">T3 &nbsp; <span class="up">3a</span>⌜&gt;4cm intrathyroid⌝ or <span class="up">3b</span>⌜into straps⌝</p>
+<p class="i2">T4a &nbsp; into other soft tissues</p>
+<p class="i2">T4b &nbsp; into great vessels / prevertebral fascia</p>
+<p>&nbsp;</p>
+<p class="i1">- Radioactive Iodine = post-op adjuvant in high risk - can only be given if a <u>total</u> thyroid done.</p>
+<p class="i1">- Thyroglobulin is a good test of remnance in <u>total</u> thyroid, not hemi</p>
+</div></article>
+
+<article class="pg" data-t="Blocked tracheostomy — Signs of blockage, capnograph"><div class="n">
+<p class="rt" style="font-size:.86em;line-height:1.35">* Mapleson C and waters = same, but waters has a CO₂ absorber, ∴ waters = anaesthetic machine, Mpp. C = portable.</p>
+<h2>Blocked tracheostomy</h2>
+<p>Emergency trachy management follows Tracheostomy safety project algorithm :</p>
+<p>&nbsp;</p>
+<p>Signs of blockage :</p>
+<p class="i1">① Increased positive pressure required to ventilate if on a ventilator (e.g. Mapleson C* - on anaesthetic machine)</p>
+<p class="i1">② Reduced end tidal CO₂ or slowed expiratory upstroke on capnograph</p>
+<svg viewBox="0 0 190 60" style="display:block;width:190px;height:60px;margin:2px 0 4px 3.9em" aria-label="capnograph trace with phases 1 to 4"><path d="M8 50H40L62 16H118L126 50H180" fill="none" stroke="currentColor" stroke-width="1.6"/><g font-size="11" fill="currentColor"><text x="12" y="44">①</text><text x="38" y="30">②</text><text x="56" y="13">ⓐ</text><text x="82" y="11">③</text><text x="140" y="44">④</text></g></svg>
+<p class="i3">- Capnograph - ① = <span class="up">fully</span>inspired, ② = expiring (∴ CO₂ ↑),</p>
+<p class="i3">③ Alveolar plateau (exhaled), ④ inspiring.</p>
+<p class="i4">- Bad signs = lower end tidal CO₂ (ⓐ), or longer + shallower upstroke of ②.</p>
+<p>③ Look / listen / feel at mouth and trachy ?reduced airflow, audible leak (no air expected for cuffed trachy),</p>
+<p>④ Visible signs of ↑ WOB (e.g. accessory muscles)</p>
+</div></article>
+
+<article class="pg" data-t="Blocked tracheostomy algorithm (flowchart)"><div class="n">
+<p class="rt" style="font-size:.86em;line-height:1.35">* Aim of deflating the cuff is salvage - allow air to pass around tube to ventilate</p>
+<div class="fc">
+<p class="bx">Detect sign of blockage<br>+ call airway expert</p>
+<p class="ar">↓</p>
+<p>Patient breathing ?</p>
+<div class="br2"><div><p>No</p><p class="ar">↓</p><p>crash call +<br>CPR if pulseless</p></div><div><p>Yes</p><p class="ar">↓</p><p>High flow O₂ to<br>mouth <u>and</u> trachy</p></div></div>
+<p class="ar">↘ ↙</p>
+<p>Assess trachy patency</p>
+<p class="ar">↓</p>
+<p>① Remove caps, valves, and inner tube.</p>
+<p class="ar">↓</p>
+<p>Try passing suction catheter</p>
+<div class="br2"><div><p class="ar">↙ unable</p><p>- Deflate cuff* +<br>assess for improvement</p>
+ <div class="br2"><div><p>improves</p><p class="ar">↓</p><p>finish A to E<br>+ plan definitive management</p></div><div><p class="bx">No improvement</p></div></div></div>
+<div><p class="ar">able ↘</p><p style="text-align:left">① suction → ?resolve = secretion / plug<br>② ¬resolve on suction = partial displacement. FNE to check position. +/- adjust<br>- then ventilate via trachy + complete A to E</p></div></div>
+<p class="ar">↓ (from No improvement)</p>
+<p>Consider tube displaced and remove.<br>- reassess** mouth + stoma.</p>
+<div class="br2"><div><p>Breathing</p><p class="ar">↓</p><p>Do ABCDE as per.</p></div><div><p>Not breathing</p><p class="ar">↓</p><p>crash / shared airway plan with Anaesthetics + ICU<br>(overleaf x 2)</p></div></div>
+</div>
+<p class="rt" style="font-size:.86em">** the assessment overleaf</p>
+</div></article>
+
+<article class="pg" data-t="New respiratory distress in trachy pt — DOPE, Displaced"><div class="n">
+<p class="rt">New respiratory distress in trachy pt dx :</p>
+<p class="i1">- DOPE</p>
+<p class="i2 row"><span>- Displaced</span><span>- Pneumothorax</span></p>
+<p class="i2 row"><span>- Obstructed</span><span>- Equipment failure</span></p>
+<p>&nbsp;</p>
+<h3><u>Displaced</u></h3>
+<p class="i1">① Partially displaced ; still in the trachea, but not optimally positioned ; ⓐ tip partially out, ⓑ tip against posterior wall (∴ partially occluded), ⓒ sitting too high in trachea (∴ more likely to slip out e.g. on moving / coughing)</p>
+<p>② False passage ; tube in peri-tracheal tissues. Tends to occur if ① new trachy (first 5-7 days) before stoma has properly matured, ② following a tricky tube change, ③ in obese patients with fat necks (more distance to make the passage in.)</p>
+<p class="i3">- this will present more suddenly + severely than partial displacement. It's why ENT do the first trachy change.</p>
+<p>③ Complete decannulation - e.g. tube is out of neck (e.g. pulled out).</p>
+</div></article>
+
+<article class="pg" data-t="Obstruction / Pneumothorax / Equipment failure"><div class="n">
+<h3><u>Obstruction</u> (most common cause)</h3>
+<p class="i1">① Mucus plug - dehydrated dry / semisolid respiratory secretions</p>
+<p class="i3">- trachy patients at particularly high risk due to loss of upper airway filtering + warming + humidifying, and no cilia in the tube.</p>
+<p class="i2">- May also have reduced cough to clear if sedated / frail</p>
+<p class="i1">② Blood clot</p>
+<p class="i1">③ Fb</p>
+<p class="i1">④ Vomit</p>
+<p>&nbsp;</p>
+<h3><u>Pneumothorax</u></h3>
+<p class="i2">- less common, but can result from ventilation or injury during procedure.</p>
+<p>&nbsp;</p>
+<h3><u>Equipment failure</u></h3>
+<p class="i2">- Uncommon, and should assess patient first.</p>
+<p class="i2">- May have leaking cuff if popped → gas escape ↓ pressure.</p>
+</div></article>
+
+<article class="pg" data-t="Joint airway plan if stoma removed / Once stable, examine for ?cause"><div class="n">
+<p>Joint airway plan if stoma removed :</p>
+<p>might be :</p>
+<p class="i2">- Oral supraglottic, bag valve</p>
+<p class="i2">- stoma paediatric facemask, LMA</p>
+<p class="i2">- When pre-oxygenated → ① oral intubation, ② ETT size 6 via stoma with bougie,</p>
+<p class="i1">- Check by : ① obs, ② capnography, ③ FNE to confirm position, ④ CXR, ⑤ Auscultate both lungs</p>
+<p>&nbsp;</p>
+<p class="i2">- Appropriate position on FNE : ① Centrally positioned, ② 2-3cm above carina, ③ Not abutting trachea walls.</p>
+<p>&nbsp;</p>
+<p>Once stable, examine for ?cause :</p>
+<p class="i2">- Stoma ; Discharge, granulation tissue → stenosis, surgical emphysema, bleeding +/- send swab.</p>
+<p class="i2">- FNE - ? false passage evident, obstructing mass (?tumour), excess mucus.</p>
+<p>&nbsp;</p>
+<p>- Give all patients adrenaline +/- dex +/- TXA (if bleeding).</p>
+<p>&nbsp;</p>
+<p>B-E as per.</p>
+</div></article>
+
+<article class="pg" data-t="Trachy — History / Escalate / Complications"><div class="n">
+<p class="rt" style="font-size:.86em;line-height:1.35">* loss of anterior cartilage structure where the stoma has been. This results in the 2 lateral walls collapsing in, giving an 'A' shape</p>
+<h3>History :</h3>
+<p class="i1">- Op note - date of insertion, indication, size, type, any previous issues / op complications</p>
+<p class="i1">- Ward notes - recent bleeding, infection, excess secretions, escalation plans.</p>
+<p class="i1">- AMPLE.</p>
+<p class="i1">- Functional baseline.</p>
+<p>&nbsp;</p>
+<h3>Escalate :</h3>
+<p class="i1">- inform cons + CEPOD + anaesthetics - plan for refashioning</p>
+<p class="i2">- if Granuloma - plan MLB +/- CO₂ / laser / cold steel.</p>
+<p class="i3">+/- consent on 1 or 4.</p>
+<p class="i3">- Complications :</p>
+<p class="i4">- Early ; Bleeding, malposition, RLN injury, pneumothorax</p>
+<p class="i4">- Delayed ; tube blockage, displacement, infection, bleeding</p>
+<p class="i4">- Late ; tracheal stenosis, A-frame deformity*, tracheomalacia (dynamic collapse due to loss of cartilage structural support), granuloma, TOF, Persistent tracheocutaneous fistula (failure of stoma to close), granulation of stoma (causing stenosis)</p>
+</div></article>
+
+<article class="pg" data-t="Trachy procedure (adult)"><div class="n">
+<h2>Trachy procedure (adult)</h2>
+<p>Set : trachy set, monopolar, bipolar, cuffed trachy tubes +/- a size</p>
+<p>&nbsp;</p>
+<p>Set up : Supine, shoulder bolster, head ring, neck extended</p>
+<p>Mark : Midpoint of cricoid / suprasternal notch - draw 4cm horizontal line</p>
+<p class="i1">- Sub + supra - platysmal lignospan.</p>
+<p>&nbsp;</p>
+<h3><u>Procedure</u> :</h3>
+<p class="i1">- Horizontal incision, through subcut fat + platysma (deficient in midline), vertical through straps linea alba.</p>
+<p class="i1">- Retract straps +/- thyroid. Some cut through isthmus.*</p>
+<p>- Mark window over 2-4<sup>th</sup> tracheal ring</p>
+<p>- Push ET tube deep, past the future window</p>
+<p>- Stop ventilation, and cut window.</p>
+<p>- Bring tube up proximal to window, insert trachy <span class="up">with introducer</span> + put cuff up, put in inner cannula, connect circuit + check with anaesthetics (CO₂, O₂ sats, chest rise)</p>
+<p>- Put in stay sutures + strap.</p>
+</div></article>
+
+<article class="pg" data-t="Differences with paeds trachy / Decannulating in children"><div class="n bl">
+<h3>Differences with paeds trachy</h3>
+<p class="i1">① Excise sub cut fat + stoma maturation sutures</p>
+<p class="i3">- this is because due to smaller anatomy the tract is unstable, so we need to directly link the skin + trachea by removing tissue between + stitching directly together.</p>
+<p class="i1">② Vertical / between ring slit rather than window</p>
+<p class="i3">- Done to preserve cartilage</p>
+<p class="i1">③ keep stay sutures in for at least 1 week</p>
+<p class="i1">④ Innominate vessels more likely to be in neck ∴ bleeding risk.</p>
+<p>&nbsp;</p>
+<h3>Decannulating in children</h3>
+<p class="i1">- MLB recently to confirm resolution / no cause for continued trachy</p>
+<p class="i1">- ward based decannulation (GOSH protocol)</p>
+<p class="i2">D1 - admit + downsize tube (usually to 3, or 2.5 if &lt;12kg)</p>
+<p class="i3">- smaller diameter = ↑ resistance ∴ ↑ WoB</p>
+<p class="i2">D2 - cap tube (block end of trachy to force breathing through upper airway.</p>
+<p class="i2">D3 - Remove tube + cover stoma + observe on ward.</p>
+<p class="i2">D4 - same as above, but may leave ward.</p>
+<p class="i2">D5 - home.</p>
+</div></article>
+
+<article class="pg" data-t="Post-op trachy management / Bleeding sources / Trachy care"><div class="n bl">
+<p>- Post-op trachy management</p>
+<p class="i2 row"><span>- ITU / airway bed</span><span>- 1/52 removal of stitches</span></p>
+<p class="i2 row"><span>- Check XR</span><span>- trachy change in 1/52.</span></p>
+<p class="i2">- Nebs for secretions</p>
+<p class="i1">- Suctioning regularly + specific length given (to avoid hitting posterior wall).</p>
+<p>&nbsp;</p>
+<p>- Bleeding sources post-trachy</p>
+<p class="i2">- Skin, anterior jug, straps, thyroid, trachea, innominate (if low trachy).</p>
+<p>&nbsp;</p>
+<h3><u>Trachy care</u></h3>
+<p class="i2">- Daily cleaning of stoma with damp gauze</p>
+<p class="i2">- 2x weekly change of neck ties - get 2 fingers underneath.</p>
+<p class="i2">- Swedish nose changed daily + only worn in the day</p>
+<p class="i2">- Always carry a spare inner tube + change/clean every 4hrs.</p>
+<p>&nbsp;</p>
+<p class="i1">- Avoid swimming + bib when showering</p>
+</div></article>
+
+<article class="pg" data-t="Pre-auricular sinus"><div class="n bl">
+<p class="rt" style="font-size:.86em;line-height:1.35">* if bilateral, test for Branchio-oto-renal syndrome (increased incidence) with PTA + U+E</p>
+<h2><u>Pre-auricular sinus</u></h2>
+<p class="i1">- Pit on anterior aspect of the ascending helix</p>
+<p class="i2">- 1% of population</p>
+<p class="i2">- Results from incomplete/ abnormal fusion of 6 hillocks of His from Branchial arch 1/2 at 6wks gestation</p>
+<p class="i1">- 20-30% are bilateral, and these tend to be inherited, Unilateral can be sporadic or inherited. &nbsp;AD<span class="up">?*</span></p>
+<p>&nbsp;</p>
+<p class="i1">- Present with recurrent infections (strep, staph aureus, proteus),</p>
+<p class="i2">- trial PO abx.</p>
+<p class="i2">- Admit if spreading facial cellulitis / systemically unwell.</p>
+<p class="i2">- Can aspirate/incise abscess, but ① will recur if incompletely excised, ② scar tissue complicates excision</p>
+<p>&nbsp;</p>
+<p class="i1">- Definitive management = WLE (∵ tract can be tortuous)</p>
+<p class="i2">- should go down to temporalis fascia.</p>
+<p class="i2">- 50% recurrence if incompletely excised</p>
+<p>&nbsp;</p>
+<p>Dx: 1<sup>st</sup> branchial cleft abnormality - uncommon branchial deformity (7% of total) - lump/pit in parotid region ; usually lower than where we find the sinus.</p>
+</div></article>
+
+<article class="pg" data-t="Inhaled foreign body"><div class="n bl">
+<h2>Inhaled foreign body.</h2>
+<p>Typical presenting symptoms :</p>
+<p class="i2">① Coughing fit / gagging / cyanotic episode, that then resolves leaving a persistent cough/wheeze - Partial obstruction</p>
+<p class="i2">② Silent cough / cyanotic / unable to speak/cry - Complete obstruction ; requires immediate choking management (e.g. backblows etc).</p>
+<p>&nbsp;</p>
+<p class="i1">- Only 50% of partial obstruction cases present in 24hrs.</p>
+<p class="i2">- presenting &gt;5 days later → unilateral pneumonia</p>
+<p>&nbsp;</p>
+<p class="i1">- typical age = 1-3yrs, twice as common in boys.</p>
+<p>&nbsp;</p>
+<h3>History :</h3>
+<p class="i2">- Witnessed ?, when, what (ⓐ organic vs non, ⓑ battery, ⓒ sharps, ⓓ magnets), airway symptoms, cyanotic episodes, Pmx indicative of other causes, nasal discharge → fb in nose</p>
+<p>&nbsp;</p>
+<p>Dx : VIW, bronchiolitis, croup, pneumonia, ENT congenital airway abnormalities.</p>
+</div></article>
+
+<article class="pg" data-t="Inhaled fb — Emergency assessment"><div class="n">
+<div class="rt" style="font-size:.86em;line-height:1.35"><p>* Drooling localises fb to larynx or oesophagus as unable to swallow</p><p>** Cough + wheeze + unilateral ↓ sounds = v. specific but not sensitive for fb.</p></div>
+<h3><u>Emergency assessment</u></h3>
+<p>- ① Attend child urgently, ② if unstable → resus, otherwise monitored by nursing staff, ③ check has had paeds r/v (?other pathology) ④ SHO with paed FNE + headlight + tongue depressor + thudicums, ⑤ Cons update ⑥ Anaesthetics + theatres if ?imminent overnight transfer.</p>
+<p>&nbsp;</p>
+<p>Ⓐ - As per APLS.</p>
+<p class="i1">- Speak to child ?airway sounds / ↑WOB / drooling*. Aim to assess with anaesthetics before anything more interventional.</p>
+<p>Ⓑ - Obs + ?WOB, auscultate ?↓ unilaterally, cyanosis.</p>
+<p>Ⓒ HR, BP, CR - fb paeds can decompensate quickly.</p>
+<p>Ⓓ AVPU - ↓ ? sign of hypoxia.</p>
+<p>Ⓔ Nasal examination ?fb there, Oropharynx ?fb/trauma.</p>
+<p class="i2">- Mindful of ↑ child distress if unstable.</p>
+<p class="i2">- FNE for deeper nasal examination</p>
+<p>&nbsp;</p>
+<p>- CXR + AP/lateral neck XR. - negative XR <u>doesn't exclude</u></p>
+<p>&nbsp;</p>
+<p>- Notify cons + plan management ; if in suitably equipped centre, keep here. If not, transfer to tertiary.</p>
+</div></article>
+
+<article class="pg" data-t="Inhaled fb — Management / Procedure"><div class="n">
+<p class="rt" style="font-size:.86em;line-height:1.35">* Organic → immediate removal ∵ ① swell + get mushy longer in the airway → ?obstruction over time, ?fragment on removal, ② cause more local irritation → swelling</p>
+<p>- If unstable → Emergency to theatre d/w cons + anaesthetics for airway plan - e.g. Intubate + transfer.</p>
+<p>- If stable, but if ① battery, ② sharp, ③ oesophageal obstruction ④ organic* → removal v. urgently (out of hrs).</p>
+<p>- If stable + other fb <span class="up">?non-organic</span> → admit and plan for within hrs removal.</p>
+<p>&nbsp;</p>
+<h3>Management</h3>
+<p class="i1">- Medical ; IV dex + adrenaline +/- Abx (if infective <u>OR</u> delayed presentation)</p>
+<p class="i1">- <u>Surgical</u></p>
+<p class="i4">Rigid laryngoscopy + bronchoscopy (+/- EUA nose)</p>
+<p>CF2 - pain, infection, bleeding, teeth/lips/gum/jaw, voice change, failure, further procedure, intubation</p>
+<p><u>Set</u> : Paeds laryngoscopy set + ventilating paeds bronchoscope, Hopkins + stack, optical forceps</p>
+<p>&nbsp;</p>
+<h3>Procedure :</h3>
+<p class="i1">- NPA <span class="up">just superior to larynx</span> for 100% O₂, spontaneous breathing</p>
+<p class="i1">- Lindholm for access, + oropharynx examination, Hopkins for larynx + trachea. On visualise → switch to ventilating bronchoscope + grab with forceps.</p>
+<p class="i3">- Post op ? ITU / ward for observation + home +/- abx.</p>
+</div></article>
+
+<article class="pg" data-t="Orbital cellulitis — Eye infections, Septum, pre vs orbital"><div class="n">
+<h2><u>Orbital cellulitis</u></h2>
+<p>Eye infections</p>
+<p class="i2">- lacrimal apparatus infection (Dacrocystitis.)</p>
+<p class="i2">- Eyelid / associated glands (① Blepharitis - skin of lid margin, ② Hordeolum ; Stye, eyelid gland infection, ③ Chalazion - meibomian infection)</p>
+<p class="i1">- Pre-septal / periorbital cellulitis ; soft tissues anterior to septum</p>
+<p class="i1">- Orbital cellulitis ; infection posterior to septum</p>
+<p>&nbsp;</p>
+<p>* Septum = runs from periosteum of orbit into levator palpebrae superioris (upper lid) and tarsal plate (lower).</p>
+<p>&nbsp;</p>
+<p>Distinguishing pre vs orbital cellulitis.</p>
+<p class="i1">- Both may have local erythema.</p>
+<p class="i1">- Pre-septal = preceding trauma as cause, orbital = no trauma, + preceding URTI / sinusitis</p>
+<p class="i1">- Pre-septal = systemically well, orbital = systemically unwell.</p>
+<p class="i1">- Pre-septal = no eye symptoms. Orbital = chemosis + proptosis + painful eye movements. Red colour change caused first.</p>
+<p class="i3">- Reduced eye movements + ↓ acuity = late signs.</p>
+</div></article>
+
+<article class="pg" data-t="Orbital cellulitis (cont.) — Chandler classification"><div class="n">
+<p class="rt" style="font-size:.86em;line-height:1.35">Frontal + sphenoid sinus → develop till 7-12ys ∴ other sinuses = main sources.</p>
+<p>&nbsp;</p>
+<p>- Most common in under 10s, but can happen in any age. Peak incidence 3.5yrs.</p>
+<p>- Blindness occurs in c.10% of cases.</p>
+<p>- 90% result from spread from ethmoids</p>
+<p class="i2">- ∴ respiratory pathogens = most common cause (Strep + Hib).</p>
+<p class="i2">- Spreads via thin lamina papyracea - may also have congenital dehiscences + has valveless veins <span class="up">traversing it</span></p>
+<p>- Risk factors = chronic sinusitis, immunosuppressed, DM, previous orbital surgery.</p>
+<p>&nbsp;</p>
+<h3>- Chandler classification</h3>
+<p class="i2">① Preseptal cellulitis</p>
+<p class="i2">② Orbital cellulitis</p>
+<p class="i2">③ subperiosteal abscess <span class="r">- immediate / or 24hr delay to Op.</span></p>
+<p class="i2">④ Orbital abscess <span class="r">- immediate procedure</span></p>
+<p class="i2">⑤ Cavernous sinus thrombosis</p>
+<p>&nbsp;</p>
+<p>- Fungal = rare cause, Mucormycosis / aspergillus.</p>
+</div></article>
+
+<article class="pg" data-t="Orbital cellulitis — ENT UK guidance, Phone advice, A-E, History"><div class="n bl">
+<p class="rt"><u>ENT UK guidance</u></p>
+<p>Phone advice</p>
+<p class="i1">- ① Patient monitored, ② Regular eye obs (Pain, proptosis, pupils <span class="up">symmetry, size, responsiveness</span>, acuity), ③ Ophthal r/v, ④ Paeds r/v (if not already done), ⑤ sepsis 6 if patient has septic signs, ⑥ SHO - headlight, FNE, thudicums +/- treatment kit for douching, ⑦ Notify cons.</p>
+<p>&nbsp;</p>
+<p>Ⓐ APLS - Speak to child ?added sounds</p>
+<p>Ⓑ Obs + WoB ?sepsis → O₂</p>
+<p>Ⓒ HR + BP + CR + VBG + Cultures <span class="up">+ bloods + G+S + clotting</span>, access + IV Abx (adults = taz, child = co-amox). Monitor urine output. +/- fluids.</p>
+<p>Ⓓ GCS ?intracranial spread, temperature. Pupils.</p>
+<p>Ⓔ top to toe ?rash ?meningism (neck stiffness, photophobia, ask about headache, drowsiness), focal neurology</p>
+<p>&nbsp;</p>
+<h3><u>History</u></h3>
+<p class="i1">- Onset, <span class="up">progression</span> associated, systemic, URTI, dental infections, trauma,</p>
+<p class="i2">- Eye (see overleaf) &nbsp; - Ear - pain, ↓H, otorrhea.</p>
+<p class="i2">- Nose : rhinorrhea, obstruction, discharge, facial pain</p>
+<p class="i2">- Neuro (see above).</p>
+<p class="i2">- Post natal + pmx, vaccines, AMPLE.</p>
+</div></article>
+
+<article class="pg" data-t="Orbital cellulitis — Examination, CT indications, Admission"><div class="n bl">
+<p class="rt" style="font-size:.86em;line-height:1.35">Ear symptoms relevant as ① intracranial symptoms could be 2ndry to OM / mastoiditis, ② rare spread to orbital cellulitis from ear.</p>
+<h3>Examination</h3>
+<p class="i1">• Eye : proptosis, snellen, ischihara, AFRO), chemosis</p>
+<p class="i1">- Nose : discharge / pus + swab + FNE ? pus at middle meatus.</p>
+<p class="i1">- throat - pharyngitis / tonsilitis</p>
+<p class="i1">- CN exam of 3-6 ∵ cavernous sinus.</p>
+<p>&nbsp;</p>
+<p>- If rapid visual loss = ? lateral canthotomy to relieve orbital compartment syndrome (but would want to d/w senior first) - would ideally want ocular pressure first. (see details elsewhere).</p>
+<p>&nbsp;</p>
+<p>CT indications : ① CNS involvement, ② Unable to examine globe, ③ Eye signs (proptosis ↓ / pain on eye movement, chemosis, ↓ vision) ④ Continued fever / no improvement after 36 hrs IV Abx.</p>
+<p class="ctr">↓</p>
+<p class="ctr">CT Orbit, Sinus + brain</p>
+<p>&nbsp;</p>
+<p>Admission if : ① Clinical suspicion of orbital cellulitis, ② pyrexia, ③ immunocompromise, ④ 36hrs PO Abx already, ⑤ &lt;12m, ⑥ Unable to assess eye due to swelling.</p>
+</div></article>
+
+<article class="pg" data-t="Orbital cellulitis — Management, Surgical, Set, FESS steps"><div class="n">
+<p style="font-size:.86em">* largest anterior ethmoid aircell.</p>
+<p>&nbsp;</p>
+<p>- D/w cons + admit joint with paeds + regular ophthal r/v, also seek micro advice if immunocompromise,</p>
+<p>&nbsp;</p>
+<h3><u>Management</u></h3>
+<p>Medical : ① Nurse head up, ② IV Abx, ③ Nasal douching x5/day, ④ xylometazoline (otrivine), ⑤ Nasal steroids</p>
+<p class="i3">- Ask SHO to collect from pharmacy / porter over to avoid delay.</p>
+<p>&nbsp;</p>
+<p>Surgical : I+D via Endoscopic sinus surgery OR Lynch Howarth.</p>
+<p>Risks : Bleeding, haematoma, infection, scar / adhesions, damage to vision, CSF leak, septum damage, Meningitis.</p>
+<p>&nbsp;</p>
+<p>Set : Stack, hopkins 0° + 30°, paed FESS set, Yates drain, moffat's solution, endoscopic monopolar / diathermy, Frazer suction</p>
+<p>&nbsp;</p>
+<p><u>FESS</u> : ① moffats prep, ② Reverse trendelenburg, ③ Remove uncinate, middle meatus and antrum, ④ open ethmoid* bulla, ⑤ Ethmoidectomy (open all aircells) ⑥ washout + swab ⑦ elevate lamina papyracea + wash.</p>
+</div></article>
+
+<article class="pg" data-t="Retrobulbar haematoma"><div class="n bl">
+<h2><u>Retrobulbar haematoma</u></h2>
+<p>Results in orbital compartment syndrome</p>
+<p class="i1">- bleeding into the post-septal space,</p>
+<p class="i1">- Bounded by ① orbital floor and ② roof, orbital ③ apex (posteriorly), ④ medial = lamina papyracea, ⑤ lateral = zygomatic / sphenoid, ⑥ anterior = orbital septum.</p>
+<p>&nbsp;</p>
+<p>Causes :</p>
+<p class="i1">① trauma - bleeding from orbital arteries / veins, ethmoidal vessels ; resulting from lacerations from bone fragments</p>
+<p class="i1">② Post-FESS : injury to <u>anterior ethmoidal</u>, oozing from muscles, injury to orbital vessels.</p>
+<p class="i1">③ Post ophthal procedure</p>
+<p>&nbsp;</p>
+<p>- Leads to ① optic nerve compression, ② blockage of orbital venous drainage, ③ central retinal artery occlusion.</p>
+<p>&nbsp;</p>
+<p>- Arises minutes to hrs after FESS. 1hr - 90 minutes to save vision once impairment noted.</p>
+</div></article>
+
+<article class="pg" data-t="FESS — Indications, Set, Complications"><div class="n bl">
+<h2>FESS</h2>
+<p>Indications :</p>
+<p class="i2">- Chronic Rhinosinusitis with / without polyps</p>
+<p class="i2">- Recurrent acute sinusitis with CT demonstrated surgically correctable disease</p>
+<p class="i2 row"><span>- Orbital collection drainage</span><span>- fungal infection.</span></p>
+<p class="i2">- Malignancy</p>
+<p>Set : FESS set, Stack, Hopkins rod 0° + 30°, moffats, Fraser suction, neuro patties.</p>
+<p>&nbsp;</p>
+<h3><u>Complications</u></h3>
+<p class="i2">- Bleed, lamina papyracea breach</p>
+<p class="i2">- CSF leak, dura damage, meningitis</p>
+<p class="i2">- Septum damage</p>
+<p class="i2">- Infection</p>
+<p class="i2">- Retrobulbar haemorrhage</p>
+<p class="i2">- Recurrence</p>
+</div></article>
+
+<article class="pg" data-t="Lynch Howarth / Post-op / Cavernous sinus thrombosis"><div class="n">
+<h3><u>Lynch Howarth</u></h3>
+<p class="i1">- ① Curvilinear incision medial end of eyebrow, ② down to periosteum, ③ Find lacrimal crest and raise a subperiosteal plane, with freers, ④ dissect down to collection, ⑤ Wash, ⑥ Yates drain.</p>
+<p>&nbsp;</p>
+<h3>Post-op :</h3>
+<p class="i1">- MDT ; paeds, ITU, Ophthal, ENT +/- neuro</p>
+<p class="i1">- Family update</p>
+<p class="i1">- HDU / ITU.</p>
+<p class="i1">- 15min eye obs for 2hrs, 30mins for 2hrs, hrly for 4hrs.</p>
+<p class="i1">- IV Abx + d/w micro</p>
+<p class="i1">- Douche, steroid, otrivine <span class="up">only 1wk (rhinitis medicamentosa)</span></p>
+<p>&nbsp;</p>
+<p>- Cavernous sinus thrombosis → neurosurg.</p>
+<p class="i2">- will have <u>bilateral</u> symptoms</p>
+<p class="i2">- Lateral contents : CN III, IV, V1, V2</p>
+<p class="i2">- Medial contents : ICA, CN VI</p>
+</div></article>
+
+<article class="pg" data-t="Retrobulbar haematoma — En route, ALS, History"><div class="n bl">
+<p>En route : ① Patient in monitored place, ② IV access + bloods ③ Eye obs / 15mins, ④ Notify operating / on call cons, ⑤ SHO with LA, suture kit, light, ⑥ Nurses to bring up Op note ⑦ On call anaesthetics, ⑧ Ophthal.</p>
+<p>&nbsp;</p>
+<h3>ALS</h3>
+<p>Ⓐ Speak ?added sounds ?whole sentences. - suction any bleeding</p>
+<p>Ⓑ As per</p>
+<p>Ⓒ As per</p>
+<p>Ⓓ As per</p>
+<p>Ⓔ As per</p>
+<p>&nbsp;</p>
+<h3><u>History</u></h3>
+<p class="i2">- Onset, laterality, progression, (trigger / trauma - if ¬ post-op)</p>
+<p class="i2">- Eye ; Acuity, pain on movements, colour vision, diplopia.</p>
+<p class="i2">- Nose ; pain, bleeding, + laterality</p>
+<p class="i2">- Neuro : GCS, headache</p>
+<p class="i2">- OP note r/v ? complications / lamina breach (breach of lamina ¬ protective ∵ periorbita can still be intact deep to it, allowing compression).</p>
+<p class="i1 row"><span>- Pmx inc. coag / anticoagulants.</span><span>- AMPLE.</span></p>
+</div></article>
+
+<article class="pg" data-t="Retrobulbar haematoma — Examination, Lateral canthotomy procedure"><div class="n">
+<h3>Examination :</h3>
+<p class="i2">- Eye : proptosis, chemosis, acuity, fields, colour, movement, reflexes. + ballot globes to estimate pressure.</p>
+<p class="i2">- Bloods + Obs, but no other investigations so as not to slow management.</p>
+<p class="i2">- Nose : rhinorrhea, visible bleeding / bleeding points</p>
+<p class="row"><span>Give impression.</span><span style="font-size:.86em;line-height:1.35">(could do ear + throat, but ¬ want to delay management).</span></p>
+<p>&nbsp;</p>
+<p>- If suspect compartment → lateral canthotomy to temporise en route to theatre. Indicated if visual compression symptoms.</p>
+<p>&nbsp;</p>
+<div class="row"><p><u>Procedure</u> : <u>verbal consent</u></p>
+<svg viewBox="0 0 160 70" style="width:150px;height:66px" aria-label="sketch of eye showing lateral and medial sides"><g fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20 40C45 18 115 14 148 38C118 62 50 62 20 40Z"/><circle cx="90" cy="30" r="10"/><path d="M80 30a10 10 0 0 0 20 0"/><path d="M4 42H32" /><path d="M8 38L4 42L8 46"/><path d="M55 44l6 4M70 42l4 6M105 42l6 4M120 40l6 3"/></g><g font-size="11" fill="currentColor"><text x="22" y="10">L</text><text x="138" y="10">M</text></g></svg></div>
+<p class="i2">- Liberal lignospan to lateral canthus</p>
+<p class="i2">- Artery clip laterally from lateral canthus + clip for 60 seconds</p>
+<p class="i2">- 15 blade + iris scissors to cut laterally to expose canthal tendons when inferior eyelid retracted with forceps</p>
+<p class="i2">- Cut inferior canthal tendon with scissors, Repeat with superior if no improvement.</p>
+</div></article>
+
+<article class="pg" data-t="Retrobulbar haematoma — Crus, Escalate, Management, Post-op"><div class="n">
+<p>- Aim of cutting the crus is to allow anterior prolapse of eyeball ∴ ↓ pressure. Do inferior first ∵ ① Responsible for majority of force holding eyeball back, ② not as close to key structures as superior crus (lacrimal apparatus).</p>
+<p>&nbsp;</p>
+<p>- Escalate to ① on call cons / operating cons, ② theatres, ③ anaesthetics, ④ SHO to book. ⑤ Mark + consent.</p>
+<p>&nbsp;</p>
+<h3><u>Management</u> :</h3>
+<p class="i1">- Nurse 45° + IV Dex, TXA, fluid, IV mannitol 100ml (↓ intraocular pressure).</p>
+<p class="i1">- <u>Surgical</u></p>
+<p class="i2">- EUA Orbit + Ant ethmoid ligation + FESS</p>
+<p class="i2">- Consent 1 or 4.</p>
+<p class="i3">- Bleeding, infection, vision change / loss, damage to nasolacrimal duct, change in eyelid position.</p>
+<p class="i1">- Normal FESS equipment.</p>
+<p>&nbsp;</p>
+<p>Post-op ; Oculoplastics involvement, nurse at 45°, regular eye obs, 72hrs for reconstruction of lateral canthal tendon.</p>
+</div></article>
+
+<article class="pg" data-t="New adult hearing loss — Conductive / Sensorineural"><div class="n">
+<p class="rt" style="font-size:.86em;line-height:1.35">* Dx : Eustachian tube, NPC, recent sinusitis, OM.</p>
+<h2>New adult hearing loss</h2>
+<h3><u>Conductive</u></h3>
+<p class="i1">- External ear</p>
+<p class="i2">① wax ② fb ③ OE, ④ Big exostoses</p>
+<p class="i1">- TM</p>
+<p class="i2">① Perforation, ② sclerosis</p>
+<p class="i1">- Middle ear</p>
+<p class="i2">① Effusion* ② AOM, ③ Ossicular disruption, ④ cholesteatoma, ⑤ otosclerosis, ⑥ Glomus tympanum</p>
+<p>&nbsp;</p>
+<h3><u>Sensorineural</u></h3>
+<p class="i1">- Cochlear</p>
+<p class="i2">① Presbycusis, ② Noise induced, ③ SSNHL, ④ Menieres, ⑤ ototoxicity, ⑥ labyrinthitis, ⑦ Genetic causes, ⑧ trauma</p>
+<p class="i1">- Retrocochlear</p>
+<p class="i2">① VS, ② Meningioma, ③ facial nerve schwannoma,</p>
+<p class="i1">- Central causes</p>
+<p class="i2">① MS, ② CVA,</p>
+<p class="i1">- Systemic</p>
+<p class="i2">① Mumps, ② CMV, ③ syphilis, ④ HIV, ⑤ lyme, ⑥ DM, ⑦ CKD, ⑧ thyroid ⑨ Autoimmune.</p>
+</div></article>
+
+<article class="pg" data-t="History for new hearing loss / Examination"><div class="n">
+<div class="rt" style="font-size:.86em;line-height:1.35"><p>NPC = trotter's triad - ① U/L conductive HL, u/l effusion, u/l CN involvement.</p><p>Sinus of Morgagni = fossa of rosenmuller.</p></div>
+<h3><u>History for new hearing loss</u></h3>
+<p class="i1">- Onset, associated, significance, laterality, progression, previous</p>
+<p class="i1">- Accompanying (vertigo, discharge, otalgia, tinnitus)</p>
+<p class="i1">- CN VII, other neurology, CN V (inc. hypoaesthesia - NPC)</p>
+<p class="i1">- Nasal pain, epistaxis, discharge, anosmia, paraesthesia, obstruction</p>
+<p class="i1">- throat - neck lumps, voice change</p>
+<p class="i1">- B symptoms</p>
+<p class="i1">- Ca Risk factors (NPC : EBV, previous rad, ethnicity, hard wood, formaldehyde).</p>
+<p class="i1">- Previous ENT</p>
+<p>&nbsp;</p>
+<div class="r">
+<h3><u>Examination</u></h3>
+<p class="i1">- Otoscope - Mastoid, external ear, EAC, TM (?retraction, ?perforation ?keratin in attic), Middle mass / effusion</p>
+<p class="i1">- Rinne + weber, free fields</p>
+<p class="i1">- Cranial nerves</p>
+<p class="i2">- Trotters &nbsp; - Godtfredsen (CN 6 + 12 - mets to clivus).</p>
+<p class="i1">- FNE postnasal space</p>
+<p class="i1">- Cervical lymphadenopathy.</p>
+</div>
+</div></article>
+
+<article class="pg" data-t="New hearing loss — Investigations"><div class="n r">
+<h3>Investigations</h3>
+<p class="i1">- PTA / tympanometry</p>
+<p class="i1">- MRI sinus with contrast</p>
+<p class="i1">- CT for staging if NPC found</p>
+<p>&nbsp;</p>
+<p>EUA + biopsy under GA, +/- FNA of neck lump.</p>
+</div></article>
+
+<article class="pg" data-t="Paed cervical lymphadenopathy — Ddx"><div class="n">
+<div class="mr"><span class="box">Classify in spoken answer<br>as: ① Infective ② Congenital,<br>③ Malignant (want to rule out)</span></div>
+<h2>Paed cervical lymphadenopathy</h2>
+<p>Ddx</p>
+<p class="i1">- Midline ;</p>
+<p class="i2">① Thyroglossal duct cyst</p>
+<p class="i2">② Dermoid cyst</p>
+<p class="i2">③ (thyroid nodule / cyst)</p>
+<p class="i1">- Anterior Δ</p>
+<p class="i2">① 2<sup>nd</sup> branchial cyst</p>
+<p class="i2">② (1<sup>st</sup> branchial anomaly - normally over parotid)</p>
+<p class="i1">- Posterior Δ</p>
+<p class="i2">① Cystic hygroma</p>
+<p>&nbsp;</p>
+<p><u>Anywhere</u></p>
+<p>*① Reactive lymphadenopathy</p>
+<p>*② lymphoma</p>
+<p>*③ Abscess</p>
+<p>④ Acute bacterial lymphadenitis</p>
+<p>⑤ Atypical mycobacterial lymphadenitis.</p>
+<p>⑥ EBV.</p>
+</div></article>
+
+<article class="pg" data-t="Thyroglossal duct cyst"><div class="n">
+<h3><u>Thyroglossal duct cyst</u></h3>
+<p class="i1">- Most common paed midline lump + most common congenital neck lump in paeds</p>
+<p class="i1">- Usually diagnosed aged 2-10, but can present at any age</p>
+<p class="i1">- Present in 7% of population.</p>
+<p class="i1">- Normally found <u>near</u> the hyoid bone</p>
+<p class="i1">- Originates in 3<sup>rd</sup> week of gestation, when thyroid develops at foramen caecum (at junction of anterior 2/3<sup>rds</sup> and posterior 1/3<sup>rd</sup> of tongue). Arrives anterior neck at wk 7. Should involute by wk 10</p>
+<p class="i1">- Distal duct portion → pyramidal gland of thyroid in 50% of cases.</p>
+<p>&nbsp;</p>
+<p class="i1">- O/E : moves on swallowing and tongue protrusion</p>
+<p class="i2">- Ask ? recent infections, ? discharge / ? sinus, other lumps</p>
+<p class="i3" style="font-size:.86em">↑ rule out lymphadenopathy.</p>
+<p>&nbsp;</p>
+<p class="i1">- ddx = dermoid cyst, lymph node, thyroid isthmus lesion</p>
+<p class="i1">- USS scan to ① confirm dx, ② check the thyroid is normal as the cyst <u>could</u> contain all normal thyroid tissue</p>
+<p>&nbsp;</p>
+<p>Procedure (overleaf)</p>
+</div></article>
+
+<article class="pg" data-t="Sistrunk's procedure / Dermoid cyst"><div class="n">
+<h3>Sistrunk's procedure.</h3>
+<p class="i1">- Abx to clear acute infection pre-op.</p>
+<p class="i1">- Radical procedure required to ↓ recurrence - excision of cyst → 100% recurrence, 5% recurrence with Sistrunk.</p>
+<p class="i1">- Incision in neck crease, at inferior border of lump, take 1/3 medial straps up to hyoid, then a core of tissue up to foramen caecum. insert drain.</p>
+<p class="i1">- Do with ETT rather than LMA as may need to palpate in mouth.</p>
+<p>&nbsp;</p>
+<h3><u>Dermoid cyst</u></h3>
+<p class="i1">- trapped ectodermic tissue. Will contain hair follicles, squamous epithelium, and produce sebum / keratin causing it to enlarge over time</p>
+<p class="i1">- Present as painless midline / paramedian lumps with a doughy consistency</p>
+<p class="i1">- Diagnose with USS</p>
+<p class="i1">- typically excised as will continue to grow / become infected.</p>
+</div></article>
+
+<article class="pg" data-t="First branchial cyst abnormality / 3rd/4th abnormalities"><div class="n">
+<h3><u>First branchial cyst abnormality</u></h3>
+<p class="i1">- Found around parotid / EAC / submandibular gland.</p>
+<p>Work classification :</p>
+<p class="i1">Type 1 : Runs around ear parallel to EAC</p>
+<p class="i2">- Usually requires some excision of cartilage</p>
+<p class="i1">Type 2 : Found on anterior <span class="up">/lateral</span> neck above the hyoid</p>
+<p class="i2">- Variable course, but can run through parotid into EAC. ∴ can present as : ⓐ pre-auricular sinus, ⓑ EAC swelling / discharge, ⓒ sinus / abscess along the mandible.</p>
+<p>&nbsp;</p>
+<h3>3<sup>rd</sup> / <u>4<sup>th</sup> abnormalities</u> (rare)</h3>
+<p class="i1">- Always left sided from left pyriform.</p>
+<p class="i1">- Presents with recurrent thyroiditis / anterior neck abscess</p>
+<p class="i1">- Consider barium swallow to investigate</p>
+</div></article>
+
+<article class="pg" data-t="Procedure to remove (branchial)"><div class="n">
+<h3>Procedure to remove :</h3>
+<p>① If sinus ; gently place probe in sinus (careful not to create false tract), do elliptical incision around tract and dissect down following tract up to carotid bifurcation if required and beyond.</p>
+<p class="i1">- tonsillectomy used to be performed to improve access to tonsillar fossa if a complete fistula, but this is no longer done - instead ligate the tract high from the inferior and rather than approaching from the superior and via tonsillectomy.</p>
+<p class="i1">- Do earlier in life if poss ∵ shorter neck ∴ less likely to need further incisions to access further up the neck.</p>
+<p>② - if just cyst ; raise sub platysmal flaps, find SCM, blunt dissect out cyst.</p>
+<p>&nbsp;</p>
+<p class="i1">- Can be seen as part of branchio-oto-renal syndrome.</p>
+</div></article>
+
+<article class="pg" data-t="2nd Branchial abnormality / Bailey classification"><div class="n">
+<h3><u>2nd Branchial abnormality</u></h3>
+<p class="i1">- Most common <u>lateral</u> congenital abnormality (90%)</p>
+<p class="i1">- 3 forms ; cyst, sinus (to skin), fistula (both skin + tonsillar fossa)</p>
+<p class="i1">- Classically found on anterior border of SCM at upper or middle 3<sup>rd</sup>.</p>
+<p>&nbsp;</p>
+<p><u>Bailey classification</u> of cysts <span class="up">essentially where along the tract of the fistula we find it.</span></p>
+<p class="i1">① between Platysma + SCM. - superficial to SCM anterior <span class="up">border</span></p>
+<p class="i1">② between SCM and submandibular gland, adjacent to carotid sheath.</p>
+<p class="i1">③ Extends between <span class="up">I + E</span> carotids</p>
+<p class="i1">④ Medial to carotid sheath, in the parapharyngeal space.</p>
+<p>&nbsp;</p>
+<p class="i1">- ② is most common.</p>
+<p class="i1">- Mean age of presentation = 20yrs, but can be much earlier. Often present after URTI</p>
+<p class="i1">- Confirm diagnosis with USS. +/- MRI for surgical planning</p>
+</div></article>
+
+<article class="pg" data-t="Cystic hygroma"><div class="n">
+<h3><u>Cystic hygroma</u></h3>
+<p class="i1">- a lymphatic malformation, typically in posterior triangle. <span class="up">other options = submandibular / base of tongue / floor of mouth.</span></p>
+<p class="i1">- Multiloculated cyst arising from development of lymphatic tissue that doesn't plumb into the main lymphatics.</p>
+<p class="i1">- c. 50% present at birth, 80% by 2yrs of age</p>
+<p class="i1">- Strongly associated with chromosomal abnormalities</p>
+<p class="i1">- Soft / fluctuant, v. transilluminable.</p>
+<p class="i1">- USS +/- MRI for surgical planning.</p>
+<p>Management</p>
+<p class="i2">① Sclerotherapy (Bleomycin, Doxycycline) under USS by IR.</p>
+<p class="i2">② Surgical excision - technically challenging, done if acute airway concern or failure of sclerotherapy.</p>
+<p class="i1">- Can recur.</p>
+</div></article>
+
+<article class="pg" data-t="Cervical lymphadenopathy / Bacterial lymphadenitis"><div class="n">
+<h3><u>Cervical lymphadenopathy</u></h3>
+<p class="i1">- key goal is to exclude pathology other than reactive.</p>
+<p>&nbsp;</p>
+<p>Hx : duration, progression, multiple, discharge / skin changes</p>
+<p class="i1 row"><span>- URTI / tonsilitis</span><span>- foreign travel &nbsp; - tb exposure</span></p>
+<p class="i1 row"><span>- B symptoms</span><span>- Pets <span style="font-size:.86em">(bartonella - cat scratch, toxo - cat faeces)</span> &nbsp; - previous Ca.</span></p>
+<p class="i1 row"><span>- Pain in nodes</span><span>- pruritus (Ca)</span></p>
+<p>O/E :</p>
+<p class="i1">- lymphadenopathy <span class="up">inc. ?fluctuant</span> &nbsp; - other lumps &nbsp; - tonsils / oropharynx</p>
+<p class="i1">- hepatosplenomegaly (EBV) &nbsp; - Ear (e.g. OM → nodes)</p>
+<p class="i1">- Nose (sinusitis → nodes) <span class="up">/URTI</span></p>
+<p>&nbsp;</p>
+<h3>Bacterial lymphadenitis</h3>
+<p class="i1">- infection of node itself, typically following spread from elsewhere (skin, dental, tonsil)</p>
+<p class="i1">- Rapid onset (1-3 days), + <u>painful</u> + red + erythematous</p>
+<p class="i1">- Initially firm, then → fluctuant if forms abscess</p>
+<p class="i1">- Usually solitary node</p>
+<p>Manage with : ① abx, ② Aspirate, ③ I + D.</p>
+</div></article>
+
+<article class="pg" data-t="Atypical mycobacterium"><div class="n">
+<h3>Atypical mycobacterium (non - tuberculous mycobacterium)</h3>
+<p class="i1">- Most commonly mycobacterium avium complex</p>
+<p class="i1">- typically affects aged 2-3yrs</p>
+<p class="i1">- chronic infection typically picked up from soil / dirt.</p>
+<p class="i1">- Non - painful lump with no fever + well.</p>
+<p class="i1">- Slowly enlarges +/- overlying skin change + → to sinus to drain if not addressed.</p>
+<p class="i2">- overlying skin becomes red / purple.</p>
+<p>Management</p>
+<p class="i1">① Conservative ; can result in chronic sinus (25%) <span class="up">+ surveillance</span></p>
+<p class="i1">② PO Abx ; 85% resolve. In collab with paeds ID.</p>
+<p class="i1">③ Surgical excision ; resection of node or curettage depending on accessibility. (e.g. location of marginal mandibular)</p>
+</div></article>
+
+<article class="pg" data-t="Lymphoma / Investigations for paed cervical lymphadenopathy"><div class="n">
+<p class="rt" style="font-size:.86em;line-height:1.35">* can be done for SCC mets in adults, but doesn't give enough info on architecture in lymphoma.</p>
+<h3><u>Lymphoma</u></h3>
+<p class="i1">- 3<sup>rd</sup> most common paed cancer, most common Ca affecting H+N.</p>
+<p class="i1">- Red flags : B symptoms, no preceding URTI, no improvement with abx, progressively enlarging - tender, rubbery node with no skin change</p>
+<p class="i1">- May be bothered in late disease</p>
+<p>&nbsp;</p>
+<h3><u>Investigations for paed cervical lymphadenopathy</u></h3>
+<p class="i1">- USS &nbsp; - if no convincing non - Ca diagnosis = excision biopsy of node (not FNA*)</p>
+<p class="i1">- CXR (if ?Ca) <span class="up">mediastinal lymph nodes.</span></p>
+<p class="i1">- Bloods (FBC, CRP, EBV + bartonella + toxo serology - positive in 10% ∴ ↛ biopsy) + CMV + LDH</p>
+</div></article>
+
+<article class="pg" data-t="Assessment of cervical node"><div class="n">
+<h3>Assessment of cervical node</h3>
+<p class="i1">- Broad check + risk of Ca ∴ urgent assessment as OP.</p>
+<p class="i1">- Hx : ask child then mum ; onset, duration, progress, multiple, pain, skin change, discharge / sinus,</p>
+<p class="i2">- bite / trauma, URTI, tb exposure,</p>
+<p class="i2">- B symptoms, change in behaviour (if young)</p>
+<p class="i1">- throat / oropharynx symptoms</p>
+<p class="i1">- Ear / nose symptoms (? infective source)</p>
+<p>Pmx : immunocompromise (non - tb), developmental / post-natal Hx),</p>
+<p class="i1">? syndromic, previous Ca,</p>
+<p>Fx : tb, Ca.</p>
+<p>Dx + Allergies.</p>
+<p>Sx : Smokers, pets, nursery, travel</p>
+<p>ICE.</p>
+<p>&nbsp;</p>
+<p>O/E :</p>
+<p class="i1">- End of bed - ? well child, cachexia, interaction with parent, syndromic features.</p>
+<p class="i1">- Neck lump, oropharynx assessment <span class="up">? tonsils</span>, nose (? URTI) Ear inc. EAC (OM + 1<sup>st</sup> cleft), around ear (pre-auricular / 1<sup>st</sup> cleft)</p>
+<p class="i1">- Axilla / hepatosplenomegaly (? Ca) &nbsp; - FNE ? normal mucosa ? 3<sup>rd</sup> cleft</p>
+</div></article>
+
+<article class="pg" data-t="Tonsillitis + tonsillectomy bleeds"><div class="n bl">
+<h2>Tonsillitis + tonsillectomy bleeds</h2>
+<p>Waldeyer's ring = samples airborne + food based antigens</p>
+<p class="i1">- c. 70% = viral (Adenovirus, EBV, Influenza)</p>
+<p class="i1">- Bacterial - most common = group A strep. Also caused by corynebacterium + mycoplasma</p>
+<p>&nbsp;</p>
+<p>Hx : ① onset, ② duration, ③ progression, ④ severity, ⑤ previous episodes, ⑥ infective contacts (nursery, EBV risk in teens) → ⑦ E + D, ⑧ swallow saliva (+ any analgesia). ⑨ Uni / bilateral pain (? quinsy), ⑩ fever, ⑪ Dysphonia, ⑫ Rule out airway concern, ⑬ Vaccinations (epiglottitis)</p>
+<p class="i1">- Rule out deep neck space : ① turn head, ② ? neck lump, ③ Unilateral pain,</p>
+<p class="i1">- Evaluate ? tonsillectomy ① Episodes, ② work / school impact, ③ Documented.</p>
+<p class="i1">- Fever pain (though for UK GP, so not always applicable)</p>
+<p class="i2">- ① Fever in &lt;24hrs, ② Exudate, ③ Attends &lt;3/7 onset, ④ inflamed tonsils, ⑤ no cough / coryza.</p>
+<p class="i3">0-1 = 15% = Group A ∴ ¬ Abx</p>
+<p class="i3">2-3 = 35% = Group A ∴ ¬ or delayed abx</p>
+<p class="i3">4-5 = 65% = Group A ∴ Abx.</p>
+<p class="i1">- Abx only shorten symptoms by 16hrs on average.</p>
+</div></article>
+
+<article class="pg" data-t="Brodsky system / Paradise criteria / O/E"><div class="n bl">
+<h3><u>Brodsky system</u></h3>
+<p class="i1">- 0 = no tonsils</p>
+<p class="i2">1 = tonsils entirely within fossae - &lt;25% oropharynx</p>
+<p class="i2">2 = Extend just beyond the pillars - 25-50%</p>
+<p class="i2">3 = occupy large portion of oropharynx - 50-75%</p>
+<p class="i2">4 = Kissing tonsils - &gt;75%</p>
+<p>&nbsp;</p>
+<h3><u>Paradise criteria.</u></h3>
+<p class="i1">≥7 episodes in 1yr</p>
+<p class="i1">≥5 episodes for 2yrs</p>
+<p class="i1">≥3 episodes for 3yrs</p>
+<p>&nbsp;</p>
+<p>O/E :</p>
+<p><u>A to E</u>, Ⓐ - drooling / stridor / hot potato / trismus</p>
+<p class="i2">Ⓑ as per (O₂ sats key)</p>
+<p class="i2">Ⓒ as per (? sepsis)</p>
+<p class="i2">Ⓓ as per</p>
+<p class="i2">Ⓔ temp + rash</p>
+<p class="i1">- Succinct Hx (overleaf), Oropharynx (① trismus, ② tonsil - grade, ③ exudate, ④ inflamed, ⑤ symmetry (quinsy) ⑥ uvula position ⑦ para / retro pharyngeal fullness), Neck (① lymph nodes, ② neck swelling, ③ turn head), brief nose + ear ? alternative source, abdomen,</p>
+</div></article>
+
+<article class="pg" data-t="Tonsillitis — Investigations / Admission / Management / Complications"><div class="n bl">
+<h3><u>Investigations</u></h3>
+<p class="i1">- Bloods inc. EBV serology <span class="up">+ LFT</span>, +/- cultures if septic, +/- swab if purulent,</p>
+<p class="i1">- Obs</p>
+<p class="i1">- CT neck + contrast if ? deep space</p>
+<p>&nbsp;</p>
+<h3><u>Indications for admission</u></h3>
+<p class="i1">(① Any sig airway compromise (rare))</p>
+<p class="i1">② Dehydration unable to drink</p>
+<p class="i1">③ Septic</p>
+<p class="i1">④ complications (unclearable quinsy, deep neck,</p>
+<p class="i1">⑤ sig. comorbidity (e.g. immunocompromise)</p>
+<p>&nbsp;</p>
+<h3><u>Management</u></h3>
+<p class="i1">① Abx IV, ② Dex, ③ Fluid, ④ Analgesia.</p>
+<p>&nbsp;</p>
+<h3><u>Complications</u></h3>
+<p class="i1">- Quinsy &nbsp; - Sepsis &nbsp; - Deep neck space</p>
+<p class="i1">- Scarlet fever - Rheumatic fever, - Strep glomerulonephritis</p>
+</div></article>
+
+<article class="pg" data-t="Post-tonsillectomy Haemorrhage"><div class="n bl">
+<p class="rt" style="font-size:.86em;line-height:1.35">* concern would be aspiration → bronchospasm, ↓ airway</p>
+<h2>Post-tonsillectomy Haemorrhage</h2>
+<p class="i1">- Primary Haemorrhage (either 6-8hrs or 24hrs post ; disagreement in literature</p>
+<p class="i1">- Secondary Haemorrhage - typically 5-10 days post-op,</p>
+<p>&nbsp;</p>
+<p>Bipolar vs coblation</p>
+<p class="i2">- Coblation &lt; painful (particularly in 1<sup>st</sup> week)</p>
+<p class="i2">- 2<sup>ndry</sup> haemorrhage = similar <u>or</u> slightly ↑ in coblation</p>
+<p>&nbsp;</p>
+<p class="i1">- En route ; ① Resus, ② Paeds, ③ anaesthetics if ? theatre, ④ tell cons, ⑤ SHO → (headlight, tongue depressor, adrenaline), ⑥ IV access, ⑦ major haemorrhage.</p>
+<p>&nbsp;</p>
+<p class="i1">- APLS <span class="up">if catastrophic. acknowledge guidance in ATLS, if not catastrophic = A.</span></p>
+<p class="i2">- Exsanguinating haemorrhage.</p>
+<p class="i2">- Ⓐ Whilst addressing bleed → speak + added sounds</p>
+<p class="i2">Ⓑ as per* &nbsp; Ⓒ BP etc <span class="up">+ HR + CR</span> ? shock + bloods.</p>
+<p class="i2">Ⓓ GCS ? <span class="up">ability to</span> ④ protect airway + indicator of degree of shock.</p>
+<p class="i2">Ⓔ inc tonsillar fossae - active bleed, clot (that threatens airway) + examine with suction.</p>
+<p>Haemorrhage management ; ① Sit upright if safe, ② keep calm to encourage compliance, ③ keep spitting <span class="up">+ ice cream ↓ reduces aspiration + swallowing</span>, ④ Adrenaline soaked gauze pressed into fossa if tolerates.</p>
+<p>Hx + AMPLE</p>
+</div></article>
+
+<article class="pg" data-t="Post-tonsillectomy haemorrhage — Theatre / Post-op"><div class="n bl">
+<h3><u>Theatre</u></h3>
+<p>SET : tonsillectomy + tonsil swabs + adrenaline <span class="up">1:10000</span>, bipolar, 3-0 vicryl ties, suction, floseal, headlight, laryngoscope <span class="up">+ fingers</span></p>
+<p class="i1">- ET intubation <span class="up">RSI in theatre</span> + supine, shoulder bolster, neck hyperextended.</p>
+<p class="i1">- TXA, Abx, Dex</p>
+<p class="i1">- ① Gag up + inspect fossae, ② Identify source, but don't remove any clots until you're in a position to control any resulting bleed, ③ control bleeds with bipolar / ties / suction diathermy, ④ Add floseal for safety / pack and leave intubated if required <span class="up">wait to check haemostasis</span></p>
+<p class="i3" style="font-size:.86em">systematically - superior, middle, inferior pole</p>
+<p>&nbsp;</p>
+<h3><u>Post-op</u></h3>
+<p class="i1">① Airway / ICU bed (if still intubated)</p>
+<p class="i1">② Analgesia</p>
+<p class="i1">③ IV fluids / replacement of Hb if needed</p>
+<p class="i1">④ Abx if 2<sup>ndry</sup></p>
+<p class="i1">⑤ leave clear contact / escalation plan if rebleeds</p>
+<p class="i1">⑥ Check for airway / breathing compromise ? clot ? aspiration</p>
+<p class="i1">⑦ Advise patient to avoid throat trauma / physical exertion</p>
+<p class="i1">⑧ Update parents &nbsp; ⑨ Add to M+M.</p>
+</div></article>
+
+<article class="pg" data-t="Paeds volumes"><div class="n bl">
+<h3><u>Paeds volumes</u></h3>
+<p><u>Estimate</u></p>
+<p class="i1">Weight =</p>
+<p class="i2">1-10yrs ; 2 x age + 4kg.</p>
+<p class="i1">Circulating vol = 80ml / kg</p>
+<p class="i1">Bolus = 10ml / kg</p>
+</div></article>
+
+<article class="pg" data-t="Mastoiditis"><div class="n bl">
+<h2><u>Mastoiditis</u></h2>
+<p class="i1">- Most cases &lt;5yrs (though can be older), peak 6m - 2yrs</p>
+<p class="i2">- maps to peak AOM incidence</p>
+<p class="i2">- Due to impaired Eustachian tube drainage in this age group (shorter + more horizontal tubes) + immature immune system</p>
+<p class="i1">- Risk of disability due to intracranial spread, HL + possible mortality ∴ attend immediately</p>
+<p>&nbsp;</p>
+<p>Ddx : AOM ¬ mastoiditis, Post auricular LN, meningitis (if neuro symptoms), <span class="up">mumps (if lump).</span></p>
+<p class="i1">- Caused by Pneumo, Hib (unvaccinated), pyogenes.</p>
+<p>&nbsp;</p>
+<p>Enroute : ① Paeds safe area (resus if ?seizures / neurology), ② Paeds r/v, ③ anaesthetics if ? ↓ GCS, ④ notify cons ⑤ EMLA for bloods + IV, ⑥ ? start sepsis 6, ⑦ Obs, ⑧ SHO with Paed FNE, otoscope, tongue depressor, headlight,</p>
+<p>&nbsp;</p>
+<p>APLS</p>
+<p class="i1">Ⓐ ? patient - cry / speak + ¬ added sounds</p>
+<p class="i1">Ⓑ O₂, RR, O₂ if required <span class="up">15L</span></p>
+<p class="i1">Ⓒ BP, CR, HR, IV access + bloods <span class="up">cultures, VBG, G+S, clotting, FBC, U+E, CRP</span>, bolus if shocked - 10ml / kg. +/- sepsis 6</p>
+<p class="i1">Ⓓ GCS + pupils &nbsp; Ⓔ temp, rash, <span class="up">overleaf</span></p>
+</div></article>
+
+<article class="pg" data-t="Mastoiditis (cont.) — Brief Hx, Meningitic, Ear, CN, Gradenigo's"><div class="n">
+<div class="rt" style="font-size:.86em;line-height:1.35"><p>* Anterior fontanelle = closes by 18m<br>Posterior fontanelle = by 2-3m.</p><p>** Not all people have apex aircells ; if no air cells = ↓ risk of gradenigo's.</p><p>*** otoscopy can be normal.</p></div>
+<p>- Brief Hx - onset, associated, duration, accompanying, previous</p>
+<p class="i1">- Otorrhoea, otalgia <span class="up">, tugging</span>, HL, fever, E+D / nappies, grizzly, seizure, behaviour change, D+V.</p>
+<p class="i1">- Pmx : antenatal + postnatal, vaccinations, syndromic, OM previous.</p>
+<p class="i1">- AMPLE</p>
+<p>&nbsp;</p>
+<p>- ? Meningitic ; ① rash, ② fever, ③ neck stiffness, ④ focal neurology, ⑤ photophobia, ⑥ Kernig's sign, ⑦ Brudzinski's, ⑧ bulging fontanelle*</p>
+<p>- Ear ; External - ① swelling / erythema, ② loss of post-auricular sulcus, ③ pinna protrusion <span class="up">present in &gt;95% cases</span>, ④ post-auricular mass / swelling <span class="up">c. 90% of cases.</span> ? fluctuant, ⑤ ? discharge +/- swab ;</p>
+<p class="i2">TM - ① perforation, ② retraction, ③ dullness - ? effusion, ④ erythema***</p>
+<p class="i2">EAC - ① discharge in canal, ② Posterior wall oedema / swelling (indicating spread to underlying aircells.</p>
+<p>- CN - VII most common ; middle ear pathology → neuritis / compression of nerve, although can be present only in effusion if dehiscent canal. HB score</p>
+<p class="i1">- V + VI : Gradenigo's syndrome - results from late presenting / untreated OM / mastoiditis → infection to the petrous apex of temporal bone (petrous apex** = medial protrusion of temporal bone into skull base)</p>
+<p class="i2">- CN VI palsy (inability to abduct) + Facial pain (CN V), suppurative OM (? persistently discharging)</p>
+<p>- Brief nose + oropharynx</p>
+<p>- Neck - ? other abscesses (Luc, Bezold, citelli)</p>
+</div></article>
+
+<article class="pg" data-t="Mastoiditis — Imaging, Management, Cortical mastoidectomy set + consent"><div class="n">
+<p class="rt"><u>All Below = BSO guidance</u></p>
+<p class="rt" style="font-size:.86em;line-height:1.35">CT findings for mastoiditis = ① fluid in middle ear + mastoid, ② loss of bony septae definition, ③ cortex disturbance,</p>
+<h3><u>Imaging</u> :</h3>
+<p class="i1">- Indicated if ① any symptoms of intracranial spread / neurology, ② clinical mastoiditis, ③ Severe infection / toxic appearance, ④ ¬ improvement with 24hrs abx</p>
+<p class="i1">→ CT petrous bones with contrast + CT brain</p>
+<p>&nbsp;</p>
+<h3><u>Management</u></h3>
+<p>Medical - ① Admit, ② Analgesia, ③ Fluids ④ Abx (IV Cef OD + met TDS) +/- cipro drops TDS.</p>
+<p class="i2">- if CT → ¬ abscess or other complication → 24hrs abx + ? MRI petrous bones if no improvement</p>
+<p class="i3">→ still no improvement + negative MRI → rediscuss with micro.</p>
+<p><u>Surgical</u></p>
+<p class="i1">- Subperiosteal abscess → Cortical mastoidectomy + grommet</p>
+<h3><u>Cortical mastoidectomy</u></h3>
+<p class="i1">- SET : middle ear set, Myringotomy set + grommet (Shah), microscope, Otology drill + diamond burr (7, 4, 2, 1mm), facial nerve monitoring</p>
+<p class="i1">- Consent ; I + D mastoid abscess + cortical mastoidectomy +/- grommet.</p>
+<p class="i2">Risks : bleeding, pain, infection, scar, CSF leak, CN VII injury, HL, vertigo, persistent perf, tympanosclerosis, retained grommet, failure to resolve infection, further procedures.</p>
+</div></article>
+
+<article class="pg" data-t="Cortical mastoidectomy procedure — McEwen's triangle"><div class="n">
+<div class="row"><p>NCEPOD CAT 1 case.</p><p style="font-size:.86em;line-height:1.35">canal wall up vs down are terms usually used for cholesteatoma surgery, but a cortical mastoidectomy can be thought of as canal wall up.</p></div>
+<h3>Procedures</h3>
+<p class="i1">- Supine, head ring, head turned contralaterally, CN VII monitor, fenestrated drape.</p>
+<p class="i1">- Lignospan (7ml/kg)</p>
+<p class="i1">- Postauricular incision down to mastoid tip, but <u>careful</u> tip is less developed in paeds → CN VII vulnerable.</p>
+<p class="i2">- ∴ do incision more <u>posterior</u> than in adults</p>
+<p class="i1">- Dissect down through skin, subcutaneous tissue + temporalis fascia down to periosteum. + raise a flap.</p>
+<p class="i1">- Open mastoid antrum with a wide based cortical mastoidectomy (i.e a wide opening for good access). + swab pus + tissue samples</p>
+<div class="row" style="grid-template-columns:auto minmax(0,1fr)">
+<svg viewBox="0 0 120 150" style="width:110px;height:138px" aria-label="sketch of right temporal bone showing EAC and styloid"><g fill="none" stroke="currentColor" stroke-width="1.3"><path d="M20 40C30 10 90 8 105 30M20 40C10 70 15 110 40 125C70 140 100 130 110 110"/><path d="M25 55C50 40 90 38 110 50"/><circle cx="52" cy="78" r="7"/><circle cx="52" cy="78" r="3"/><path d="M55 120L62 104"/></g><g font-size="9" fill="currentColor"><text x="2" y="10">Ⓡ temporal bone</text><text x="62" y="80">EAC</text><text x="22" y="138">styloid</text></g></svg>
+<div>
+<p class="i1">- Antrum landmarks = McEwen's triangle</p>
+<p class="i2">- Superior = supramastoid crest (runs along A → P as attachment point for temporalis muscle)</p>
+<p class="i2">- Anterior = spine of Henle ; found on squamous temporal bone, superoposterior to EAC.</p>
+<p class="i2">- Posterior = tangential vertical line going vertically up from the posterior border of EAC.</p></div></div>
+<p class="i1">- Drill out mastoid antrum + visualise + skeletonise : ⓐ tegmen (superior border above which lies middle cranial fossa.</p>
+<p class="rt">overleaf</p>
+</div></article>
+
+<article class="pg" data-t="Mastoidectomy (cont.) — Post-op / Discharge / Mastoiditis progression"><div class="n">
+<p>ⓑ sigmoid sinus (posterior) - runs in an S shaped groove, ⓒ Posterior canal wall (anteriorly), ⓓ Lateral semicircular canals (medial border) + CN VII directly inferior to it,</p>
+<p class="i1">- Drill out this area until reach healthy bone.</p>
+<p class="i1">- Close +/- drain +/- grommet.</p>
+<p>&nbsp;</p>
+<h3><u>Post-op</u></h3>
+<p class="i1 row"><span>- Nurse at 45° &nbsp; - IV Abx</span><span>- Paeds + ENT care</span></p>
+<p class="i1 row"><span>- Monitor CN VII &nbsp; - Monitor drain output</span><span>- Bloods</span></p>
+<p>&nbsp;</p>
+<p>Discharge patient when : <span class="up">if op or not</span> ① Swelling resolved, ② E + D well + no fever + parents happy, ③ No indication of complication.</p>
+<p>&nbsp;</p>
+<h3><u>Mastoiditis progression</u></h3>
+<p class="i2">AOM → Mastoiditis → Mastoiditis with periostitis ① → Coalescent mastoiditis ② → further spread (abscess / intra-cranial / Luc / Bezold)</p>
+<p>&nbsp;</p>
+<p>① Inflammatory pus / fluid in air cells + spread through emissary veins to periosteum, but ⓐ no abscess, ⓑ or bony destruction in mastoid</p>
+<p>② Coalescence = aircells' septations break down and coalesce into larger cavities,</p>
+</div></article>
+
+<article class="pg" data-t="Mastoiditis — Complications + management"><div class="n">
+<h3><u>Complications + management</u> <span style="font-family:inherit;font-weight:400;font-size:15px">divide to intracranial, extra cranial, intratemporal</span></h3>
+<p class="i1">- Petrous apicitis (gradenigo)</p>
+<p class="i2">- prolonged IV Abx +/- cortical mastoidectomy +/- grommet <span class="up">if relevant pathology</span></p>
+<p class="i2">- surgical management of the petrous apex itself rarely required</p>
+<p class="i1">- Bezold / Citelli abscess (arises once mastoid cortex also eroded + pus <span class="up">tracks out via attached muscles - SCM - post. digastric</span>)</p>
+<p class="i2">- ① will have neck swelling, ② reduced neck ROM</p>
+<p class="i2">- I + D of neck abscess + cortical mastoidectomy +/- grommet + IV Abx</p>
+<p class="i1">- Luc's abscess (pus erodes out ∴ superiorly + anteriorly underneath <span class="up">temporalis</span>)</p>
+<p class="i2">- Cortical mastoidectomy +/- I+D of abscess (might be accessible en route to mastoid).</p>
+<p class="i1">- Meningitis - involve medics, Abx, lumbar puncture, surgical drainage of mastoid.</p>
+<p class="i1">- Intracranial collection (extradural, subdural empyema, parenchymal)</p>
+<p class="i2">- Abx, admit, neurosurg (might suggest drainage, ↓ ICP, sedation,</p>
+<p>Sigmoid sinus thrombosis - CT venogram, mastoidectomy, d/w haem r.e. anticoag.</p>
+</div></article>
+
+<article class="pg" data-t="Management of mastoidectomy complications — CN VII, CSF leak, Bleed"><div class="n">
+<div class="rt" style="font-size:.86em;line-height:1.35"><p>④ ossicular disruption - normally incus - if conductive loss post-op → ossiculoplasty.</p><p>avoid by : ⓐ using diamond burr near key structures rather than cutting ⓑ CT r/v ? abnormal anatomy pre-op.</p></div>
+<h3>Management of mastoidectomy complications</h3>
+<p>① CN VII injury</p>
+<p class="i1">- Bruising (neuropraxia) → ? Steroids + w+w.</p>
+<p class="i1">- Partial transection → ? microsurgical repair</p>
+<p class="i1">- Complete transection → ⓐ primary end to end repair, ⓑ interposition nerve graft (e.g. Greater auricular)</p>
+<p class="i1">- +/- lubricating eye drops + taping</p>
+<p>&nbsp;</p>
+<p>② CSF leak</p>
+<p class="i1">- If noticed intra op → ① temporalis fascia patch, ② bone pate, ③ tisseal (fibrin sealant).</p>
+<p class="i1">- If noted post-op, ? reoperate. Conservative - ⓐ rest 7/7, ⓑ no bending / lying flat ⓒ No straining, ⓓ laxatives.</p>
+<p>&nbsp;</p>
+<p>③ Bleed</p>
+<p class="i1">- Usually arising from lateral sigmoid sinus or jugular bulb that is high riding (anatomically more superior than we'd expect).</p>
+<p class="i1">- Gentle pressure, flow seal, pack.</p>
+</div></article>
+
+<article class="pg" data-t="Epistaxis"><div class="n">
+<h2><u>Epistaxis</u></h2>
+<p class="i1">- Both a potential Ⓒ emergency and Ⓐ emergency (pooled blood in oropharynx → aspiration or obstruction).</p>
+<p>&nbsp;</p>
+<p class="i1">- Phone</p>
+<p>En route : ① HDU / resus, ② +/- MHP, ③ SHO headlight + cautery / RR / foley / nasopore / thudicums / scope. ④ ED / ward Dr to : ⓐ sit forward + pinch nose for 10-15, ⓑ ice to forehead, ⓒ IV access x2 + bloods (as you'd expect) ⓓ check BP and start fluid till blood arrives if ↓, ⑤ Notify cons.</p>
+<p>&nbsp;</p>
+<div class="row"><div>
+<p class="i1">- 90% of bleeds are anterior</p>
+<p class="i2">- Kiesselbach's plexus in Little's Area.</p>
+<p class="i3">- Anterior ethmoid &nbsp; - Posterior ethmoid</p>
+<p class="i3">- Superior labial &nbsp; - Greater palatine</p></div>
+<svg viewBox="0 0 160 120" style="width:150px;height:112px;justify-self:end" aria-label="sketch of Kiesselbach's plexus with AE, PE, SPA, KP, SLA, GPA labelled"><g fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="70" cy="62" r="14"/><path d="M60 20C70 40 66 52 70 62M82 18C80 40 76 52 70 62M140 30C110 45 90 55 70 62M20 90C40 80 55 70 70 62M150 95H90C80 85 74 72 70 62M150 95V112"/><path d="M40 30L64 54"/></g><g font-size="10" fill="currentColor"><text x="54" y="14">AE</text><text x="84" y="14">PE</text><text x="22" y="26">KP</text><text x="8" y="102">SLA</text><text x="120" y="90">GPA</text></g></svg></div>
+<p class="i1">- 10% posterior</p>
+<p class="i2">- Woodruff's plexus ; disagreement if it's arterial or venous. Found on posterior aspect of inferior meatus.</p>
+</div></article>
+
+<article class="pg" data-t="Sphenopalatine artery ligation"><div class="n">
+<h2>Sphenopalatine artery ligation</h2>
+<p class="i1">- Most common cause of posterior epistaxis, and also 1 of 4 vessels supplying anterior septum ∴ can be used for either</p>
+<p>&nbsp;</p>
+<p>Indications ① Recurrent epistaxis, ② uncontrollable epistaxis (acutely)</p>
+<p class="i1">- Often performed bilaterally ∵ 15% cross over in blood supply</p>
+<p class="i1">- Some argue that in traumatic epistaxis, anterior ethmoid should be ligated <u>first</u>.</p>
+<p>&nbsp;</p>
+<p>Pre-op prep : ① FNE to identify area of bleeding, ② Optimise (e.g. stop anticoag, BP / fluids / transfusion) ③ - <u>if</u> stable.</p>
+<p>&nbsp;</p>
+<p>Set : ① FESS endoscopic set, ② stack ③ Hopkins, ④ Micro debrider, ⑤ Endoscopic bipolar, ⑥ Clips, ⑦ spinal needle, ⑧ lignospan</p>
+<p class="i1">- GA, controlled hypotension, head ring, 45°, head slightly away from relevant nostril. <span class="up">via RSI (if unstable)</span></p>
+<p>&nbsp;</p>
+<p>Risks : ① Pain, ② bleeding, ③ scar, ④ infection, ⑤ Rebleed, ⑥ Damage to : ⓐ septal perf, ⓑ vision damage, ⓒ orbit ⓓ CSF leak ⑦ atrophy of mucosa</p>
+</div></article>
+
+<article class="pg" data-t="SPA ligation procedure / Post-op / Anterior ethmoid ligation"><div class="n bl">
+<p class="rt" style="font-size:.86em;line-height:1.35">* AEA is 24mm posterior to anterior lacrimal crest.</p>
+<p>① Remove packs + inspect to find source with scope, ② Decongest with xylometazoline, ③ Identify sphenopalatine fossa,* + infiltrate local into posterior middle meatus ④ Uncinectomy + middle meatal antrostomy to gain access to posterior wall of maxillary antrum, ⑤ Raise a mucoperiosteal flap until crista ethmoidalis (bony prominence anterior <span class="up">sphenopalatine</span> foramen) identified. ⑥ ligate artery (which runs through sphenopalatine foramen) with bipolar / clips - often 2-3 branches. ⑦ Make sure you visualise the anterior of sphenoid to ensure all branches addressed ⑧ Replace flap, floseal / nasopore.</p>
+<p>&nbsp;</p>
+<h3><u>Post op</u></h3>
+<p class="i1">① Monitor for rebleed, ② BP &lt;140, ③ No exertion ; ④ No sneezing, ⑤ Nasal douching, ⑥ Abx if packs are in &gt;24hrs,</p>
+<p>&nbsp;</p>
+<p>Anterior ethmoid ligation - ① lynch incision to medial canthus, ② go down to bone, ③ dissect periosteum + reveal medial orbit wall, ④ find anterior lacrimal crest* + dissect posteriorly along frontoethmoid suture to find AEA ⑤ Clip, don't cut (to avoid retraction) ⑥ check nose to ensure bleeding has stopped.</p>
+<p class="rt" style="font-size:.86em">stay below brow, above lacrimal sac</p>
+<p>&nbsp;</p>
+<p>* Connection between the pterygopalatine fossa and nasal cavity. Found just superior to posterior end of middle turbinate.</p>
+</div></article>
+
+<article class="pg" data-t="Rapid sequence induction"><div class="n bl">
+<h2><u>Rapid sequence induction</u></h2>
+<p>Indications : ① Not NBM, ② Recent vomiting, ③ Impaired airway protection / ↓ GCS, ④ Delayed gastric emptying (GLP1, Opioids), ⑤ Haematemesis / PTB</p>
+<p>&nbsp;</p>
+<p class="i1">- Indication for awake fibre optic = unsure if we knock out the airway by putting the patient to sleep, we could be sure of succeeding with tubing due to difficult airway.</p>
+<p class="i2">① Deep neck space infection, ② Epiglottitis, ③ tumour,</p>
+<p>&nbsp;</p>
+<p>RSI steps :</p>
+<p class="i1">① Pre-oxygenate, ② induction agent (rapidly makes the patient unconscious - e.g. thiopental / propofol) ③ Immediately give a neuromuscular blocker, ④ Intubate</p>
+</div></article>
+
+<article class="pg" data-t="Nec OE — ENT UK NOE guidance"><div class="n bl">
+<p class="rt">ENT UK NOE guidance.</p>
+<h2><u>Nec OE</u></h2>
+<p class="i1">- OE spreading to affect skull base by : ① fissures of santorini (breaks in EAC cartilage)</p>
+<p class="i2">- DM patients predisposed ∵ ① small vessel vasculitis, ② WBC misfunction, ③ More alkaline cer wax.</p>
+<p class="i2">- Organisms = ① pseudomonas, ② aureus, ③ proteus, ④ aspergillus, ⑤ candida.</p>
+<p class="i2">- Mortality of upto 10%.</p>
+<p class="i1">- Spread can be ① Anterior to TMJ + masticator space (trismus), ② from petrous bone to clivus (CN palsy - usually VII via stylomastoid foramen compression - occurs in c. 25% of cases)</p>
+<p class="i2">- Other skull base CNs (VIII - XII) may also occur, but rarer</p>
+<p>&nbsp;</p>
+<p class="i1">- Patients normally systemically well (ish), so A-E not relevant.</p>
+<p>&nbsp;</p>
+<p>Sx : Deep otalgia worse at night, purulent discharge, ipsilateral HL, CN VII palsy, dysphonia / dysphagia / shoulder weakness / tongue weakness. (CN IX - XII palsies).</p>
+<p class="i1">∴ History = nature / onset / triggers / character of pain / discharge / palsy, Ear symptoms, Neurosymptoms (intracranial spread = rare complication), B symptoms (fever is common but non-essential), impact on QoL.</p>
+<p class="ctr">Overleaf</p>
+</div></article>
+
+<article class="pg" data-t="Nec OE (cont.) — Risk factors, O/E, Investigations, Plan"><div class="n bl">
+<div class="row" style="font-size:.86em;line-height:1.35"><p>** hyperbaric O₂ is sometimes used in refractory cases - ↑ O₂ = ↑ oxygenation of poorly perfused skull base → ↑ immune function.</p><p class="rt">Ddx : suppurative Otitis or simple OE.<br>* Imaging findings lag behind clinical response to treatment.</p></div>
+<p>Risk factors : Pmx (DM, immunocompromise, &gt;50yrs, past malignancy, previous local radiotherapy), Hearing aids, swimming, previous episodes.</p>
+<p class="i1">- Smoking alcohol, Dx, allergies, current treatment.</p>
+<p>&nbsp;</p>
+<p>O/E : Ear (External, pinna, EAC (① discharge, ② oedematous, ③ inflamed / stenosed, ④ granulation tissue at bone / cartilage junction), TM (? perf → OM)), CN (VII, IX - XII), Meningitic signs, brief screen of nose + neck <span class="up">nodes, ↑ alternative source</span>.</p>
+<p class="i1">- microsuction to facilitate exam <span class="up">- swab</span></p>
+<p>&nbsp;</p>
+<p>Investigations : Bloods (inc. BM + HbA1c) <span class="up">+ ESR</span>, swab, deep EAC sample, PTA, CT temporal bone <span class="up">① for micro ② histology</span></p>
+<p>Plan : ① Admit, ② Abx (IV ceftazidime + PO cipro) <span class="up">MDT approach (ENT, Geris, micro, ID)</span> ③ Micro d/c when samples back, ④ Analgesia, ⑤ DM referral <span class="up">to control BM</span>, ⑥ Geris referral if older, ⑦ baseline MRI with contrast (for soft tissue changes + bone marrow oedema)* ⑧ +/- ophthal if CN VII palsy.</p>
+<p>Ongoing management : ① 2x weekly bloods, ② 2x weekly microsuction + +/- drops, ③ Daily r/v</p>
+<p>&nbsp;</p>
+<p>If no improvement &gt;14 days of optimal medical management → ? surgical options (? debridement, ? mastoidectomy for debridement), ensure right abx</p>
+<p class="i1">- Pre discharge → OPAT - Once home - regular r/v, at least 6wks then, ? refer for CN VII reanimation.</p>
+</div></article>
+
+</main>
+<p class="empty" id="empty">No matches.</p>
+<p class="foot">Transcribed from 89 handwritten pages.</p>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const pages=[...document.querySelectorAll('main .pg')];
+const q=$('#q'),cnt=$('#cnt'),empty=$('#empty');
+let marks=[],cur=-1;
+
+pages.forEach((p,i)=>{
+  p.id='p'+(i+1);
+  const ph=document.createElement('div');ph.className='ph';
+  ph.innerHTML='<span>Page '+(i+1)+'</span><button type="button" aria-expanded="false">Original photo</button>';
+  const ph2=document.createElement('div');ph2.className='photo';
+  ph2.innerHTML='<img alt="Original handwritten page '+(i+1)+'" loading="lazy" src="img/p'+(i+1)+'.jpg">';
+  p.prepend(ph,ph2);
+  const b=ph.querySelector('button');
+  b.addEventListener('click',()=>{const on=ph2.classList.toggle('on');b.setAttribute('aria-expanded',on);b.textContent=on?'Hide photo':'Original photo'});
+  p._orig=p.querySelector('.n').innerHTML;
+});
+$('#toc').innerHTML=pages.map((p,i)=>'<li><a href="#p'+(i+1)+'"><span>'+p.dataset.t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</span><b>'+(i+1)+'</b></a></li>').join('');
+$('#tocbtn').addEventListener('click',()=>{if(q.value){q.value='';run()}$('#tocw').scrollIntoView()});
+
+function hl(root,term){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+  while(w.nextNode())nodes.push(w.currentNode);
+  const t=term.toLowerCase();let n=0;
+  for(const node of nodes){
+    const s=node.nodeValue,l=s.toLowerCase();let i=l.indexOf(t);if(i<0)continue;
+    const f=document.createDocumentFragment();let last=0;
+    while(i>=0){f.append(s.slice(last,i));const m=document.createElement('mark');m.textContent=s.slice(i,i+t.length);f.append(m);n++;last=i+t.length;i=l.indexOf(t,last)}
+    f.append(s.slice(last));node.replaceWith(f);
+  }
+  return n;
+}
+function go(k){
+  if(!marks.length)return;
+  if(cur>=0)marks[cur].classList.remove('cur');
+  cur=(k+marks.length)%marks.length;
+  const m=marks[cur];m.classList.add('cur');
+  m.scrollIntoView({block:'center'});
+  cnt.textContent=(cur+1)+' of '+marks.length+' matches';
+}
+function run(){
+  const term=q.value.trim();marks=[];cur=-1;let pc=0;
+  pages.forEach(p=>{
+    const n=p.querySelector('.n');n.innerHTML=p._orig;
+    if(!term){p.classList.remove('hide');return}
+    const c=hl(n,term);p.classList.toggle('hide',!c);if(c)pc++;
+  });
+  $('#tocw').classList.toggle('hide',!!term);
+  if(!term){cnt.textContent=pages.length+' pages';empty.style.display='none';return}
+  marks=[...document.querySelectorAll('.n mark')];
+  empty.style.display=marks.length?'none':'block';
+  cnt.textContent=marks.length?marks.length+' matches on '+pc+' page'+(pc>1?'s':''):'No matches';
+  try{localStorage.setItem('entq',term)}catch(e){}
+}
+let tm;
+q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(run,180)});
+$('#sf').addEventListener('submit',e=>{e.preventDefault();run();go(cur+1)});
+$('#next').addEventListener('click',()=>go(cur+1));
+$('#prev').addEventListener('click',()=>go(cur-1));
+$('#clr').addEventListener('click',()=>{q.value='';try{localStorage.removeItem('entq')}catch(e){}run();q.focus()});
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
