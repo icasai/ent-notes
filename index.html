@@ -74,6 +74,9 @@ s{text-decoration-thickness:2px}
 mark{background:var(--mark);color:inherit;border-radius:2px}
 mark.cur{background:var(--cur)}
 .fc{display:flex;flex-direction:column;align-items:center;text-align:center}.fc p{min-height:0}.fc .bx{border:1.5px solid var(--ink);padding:2px 10px;margin:2px 0}.fc .ar{color:var(--soft)}.br2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8em;width:100%;margin:4px 0}
+.dg{height:auto;mix-blend-mode:multiply}
+:root[data-theme=dark] .dg{mix-blend-mode:normal;filter:invert(1);opacity:.9}
+@media(max-width:600px){.row:has(.dg){grid-template-columns:minmax(0,1fr)}.row:has(.dg) .dg{justify-self:start;margin:4px 0 8px}}
 .empty{display:none;text-align:center;color:var(--soft);padding:30px}
 .foot{font-size:13px;color:var(--soft);text-align:center}
 @media(max-width:600px){.pg{padding:12px 10px 16px 10px;border-radius:3px 8px 8px 3px}h1{font-size:17px}:root{--in:.9em}.row{column-gap:.5em}.mr{max-width:50%}}
@@ -741,7 +744,7 @@ mark.cur{background:var(--cur)}
 <p class="i1">① Increased positive pressure required to ventilate if on a ventilator (e.g. Mapleson C - on anaesthetic machine)</p>
 <p class="i2">Mapleson C and waters = same, but waters has a CO₂ absorber, ∴ waters = anaesthetic machine, Mpp. C = portable.</p>
 <p class="i1">② Reduced end tidal CO₂ or slowed expiratory upstroke on capnograph</p>
-<svg viewBox="0 0 190 60" style="display:block;width:190px;height:60px;margin:2px 0 4px 3.9em" aria-label="capnograph trace with phases 1 to 4"><path d="M8 50H40L62 16H118L126 50H180" fill="none" stroke="currentColor" stroke-width="1.6"/><g font-size="11" fill="currentColor"><text x="12" y="44">①</text><text x="38" y="30">②</text><text x="56" y="13">ⓐ</text><text x="82" y="11">③</text><text x="140" y="44">④</text></g></svg>
+<img class="dg" src="img/d33.jpg" alt="Capnograph trace with phases 1 to 4 (hand-drawn)" style="display:block;width:180px;max-width:60%;margin:4px 0 6px 3.9em">
 <p class="i3">- Capnograph - ① = <span class="up">fully</span>inspired, ② = expiring (∴ CO₂ ↑),</p>
 <p class="i3">③ Alveolar plateau (exhaled), ④ inspiring.</p>
 <p class="i4">- Bad signs = lower end tidal CO₂ (ⓐ), or longer + shallower upstroke of ②.</p>
@@ -1142,7 +1145,7 @@ mark.cur{background:var(--cur)}
 <p>- If suspect compartment → lateral canthotomy to temporise en route to theatre. Indicated if visual compression symptoms.</p>
 <p>&nbsp;</p>
 <div class="row"><p><u>Procedure</u> : <u>verbal consent</u></p>
-<svg viewBox="0 0 160 70" style="width:150px;height:66px" aria-label="sketch of eye showing lateral and medial sides"><g fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20 40C45 18 115 14 148 38C118 62 50 62 20 40Z"/><circle cx="90" cy="30" r="10"/><path d="M80 30a10 10 0 0 0 20 0"/><path d="M4 42H32" /><path d="M8 38L4 42L8 46"/><path d="M55 44l6 4M70 42l4 6M105 42l6 4M120 40l6 3"/></g><g font-size="11" fill="currentColor"><text x="22" y="10">L</text><text x="138" y="10">M</text></g></svg></div>
+<img class="dg" src="img/d55.jpg" alt="Sketch of eye showing lateral and medial sides (hand-drawn)" style="width:240px;max-width:100%"></div>
 <p class="i2">- Liberal lignospan to lateral canthus</p>
 <p class="i2">- Artery clip laterally from lateral canthus + clip for 60 seconds</p>
 <p class="i2">- 15 blade + iris scissors to cut laterally to expose canthal tendons when inferior eyelid retracted with forceps</p>
@@ -1578,7 +1581,7 @@ mark.cur{background:var(--cur)}
 <p class="i1">- Dissect down through skin, subcutaneous tissue + temporalis fascia down to periosteum. + raise a flap.</p>
 <p class="i1">- Open mastoid antrum with a wide based cortical mastoidectomy (i.e a wide opening for good access). + swab pus + tissue samples</p>
 <div class="row" style="grid-template-columns:auto minmax(0,1fr)">
-<svg viewBox="0 0 120 150" style="width:110px;height:138px" aria-label="sketch of right temporal bone showing EAC and styloid"><g fill="none" stroke="currentColor" stroke-width="1.3"><path d="M20 40C30 10 90 8 105 30M20 40C10 70 15 110 40 125C70 140 100 130 110 110"/><path d="M25 55C50 40 90 38 110 50"/><circle cx="52" cy="78" r="7"/><circle cx="52" cy="78" r="3"/><path d="M55 120L62 104"/></g><g font-size="9" fill="currentColor"><text x="2" y="10">Ⓡ temporal bone</text><text x="62" y="80">EAC</text><text x="22" y="138">styloid</text></g></svg>
+<img class="dg" src="img/d80.jpg" alt="Sketch of right temporal bone showing EAC and styloid (hand-drawn)" style="width:150px;max-width:100%">
 <div>
 <p class="i1">- Antrum landmarks = McEwen's triangle</p>
 <p class="i2">- Superior = supramastoid crest (runs along A → P as attachment point for temporalis muscle)</p>
@@ -1652,7 +1655,7 @@ mark.cur{background:var(--cur)}
 <p class="i2">- Kiesselbach's plexus in Little's Area.</p>
 <p class="i3">- Anterior ethmoid &nbsp; - Posterior ethmoid</p>
 <p class="i3">- Superior labial &nbsp; - Greater palatine</p></div>
-<svg viewBox="0 0 160 120" style="width:150px;height:112px;justify-self:end" aria-label="sketch of Kiesselbach's plexus with AE, PE, SPA, KP, SLA, GPA labelled"><g fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="70" cy="62" r="14"/><path d="M60 20C70 40 66 52 70 62M82 18C80 40 76 52 70 62M140 30C110 45 90 55 70 62M20 90C40 80 55 70 70 62M150 95H90C80 85 74 72 70 62M150 95V112"/><path d="M40 30L64 54"/></g><g font-size="10" fill="currentColor"><text x="54" y="14">AE</text><text x="84" y="14">PE</text><text x="22" y="26">KP</text><text x="8" y="102">SLA</text><text x="120" y="90">GPA</text></g></svg></div>
+<img class="dg" src="img/d84.jpg" alt="Sketch of Kiesselbach's plexus: AE, PE, KP, SLA, GPA (hand-drawn)" style="width:300px;max-width:100%;justify-self:end"></div>
 <p class="i1">- 10% posterior</p>
 <p class="i2">- Woodruff's plexus ; disagreement if it's arterial or venous. Found on posterior aspect of inferior meatus.</p>
 </div></article>
