@@ -46,11 +46,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .toc .tip{font-size:13px;color:var(--soft);text-align:center;margin:0 0 8px}
 .top-btn{position:fixed;right:14px;bottom:18px;z-index:6;border:0;border-radius:22px;min-height:44px;padding:0 16px;background:var(--cover);color:#fff;font:600 14px sans-serif;box-shadow:0 2px 10px #0004;cursor:pointer}
 main{max-width:1000px;margin:auto;padding:12px max(2vw,6px) 80px}
-.pg{position:relative;background:var(--paper);border-radius:4px 12px 12px 4px;margin:0 0 22px;padding:18px 18px 22px 40px;
+.pg{position:relative;background:var(--paper);border-radius:4px 12px 12px 4px;margin:0 0 22px;padding:18px 18px 22px 18px;
  background-image:repeating-linear-gradient(transparent 0 calc(1.6em - 1px),var(--rule) calc(1.6em - 1px) 1.6em);background-position:0 54px;
  box-shadow:0 1px 2px #0002,0 6px 18px #0000000f}
-.pg::before{content:"";position:absolute;left:12px;top:14px;bottom:14px;width:10px;
- background:radial-gradient(circle at 5px 8px,var(--bg) 4px,transparent 5px) 0 0/10px 22px repeat-y}
+
 .pg.hide{display:none}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;color:var(--soft)}
 .ph button{font:600 13px sans-serif;color:var(--blue);background:transparent;border:1px solid var(--rule);border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer}
@@ -77,7 +76,7 @@ mark.cur{background:var(--cur)}
 .fc{display:flex;flex-direction:column;align-items:center;text-align:center}.fc p{min-height:0}.fc .bx{border:1.5px solid var(--ink);padding:2px 10px;margin:2px 0}.fc .ar{color:var(--soft)}.br2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8em;width:100%;margin:4px 0}
 .empty{display:none;text-align:center;color:var(--soft);padding:30px}
 .foot{font-size:13px;color:var(--soft);text-align:center}
-@media(max-width:600px){.pg{padding:12px 8px 16px 20px;border-radius:3px 8px 8px 3px}.pg::before{left:4px;width:8px;background-size:8px 20px}h1{font-size:17px}:root{--in:.9em}.row{column-gap:.5em}.mr{max-width:50%}}
+@media(max-width:600px){.pg{padding:12px 10px 16px 10px;border-radius:3px 8px 8px 3px}h1{font-size:17px}:root{--in:.9em}.row{column-gap:.5em}.mr{max-width:50%}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 </head>
