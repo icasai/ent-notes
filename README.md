@@ -8,7 +8,7 @@ A searchable, offline phone app of Isaac's handwritten ENT emergency notes, tran
 ## How it is built
 
 - `index.html` – the whole app. Each notebook page is one `<article class="pg" data-t="Title">…</article>` inside `<main>`, in notebook order.
-- `img/pN.jpg` – photo of page N. Photos are matched to articles **by position** (1st article → p1.jpg), so new pages must be added in order and their photos numbered to match.
+- `img/pN.jpg` – photo of page N. Photos are matched to articles **by position** (1st article → p1.jpg), so new pages must be added in order and their photos numbered to match. Typed pages with no photo take `data-img="none"` and are skipped in the count; `data-img="N"` pins an article to `img/pN.jpg`.
 - `sw.js` – offline cache. **Whenever files change, bump the version in `const C='ent-notes-vN'`** and add any new photo paths to the list `F`, or phones will keep showing the old copy.
 
 ## Transcription rules (agreed with Isaac)
